@@ -10,7 +10,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141726;--surface:#1d2135;--ink:#e6e9f5;--head:#aebffa;--line:#303758;--muted:#9aa2c0;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#141726;--surface:#1d2135;--ink:#e6e9f5;--head:#aebffa;--line:#303758;--muted:#9aa2c0;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13.5px Poppins,sans-serif}
-main{max-width:1180px;margin:auto;padding:28px 24px 80px}
+main{max-width:1500px;margin:auto;padding:28px 24px 80px}
 header{display:flex;align-items:center;gap:10px;margin-bottom:22px;color:var(--head);font-size:30px;font-weight:700}
 header img{height:40px}header small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
 nav{display:flex;gap:6px;overflow-x:auto;border-bottom:2px solid var(--head);margin-bottom:20px}
@@ -23,10 +23,10 @@ h1{margin:0;font-size:18px;color:var(--head)}h2{margin:26px 0 8px;font-size:15px
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .stat,.scroll{background:var(--surface);border:1px solid var(--line);border-radius:10px}
 .stat{padding:14px 18px}.stat span{color:var(--muted)}.stat b{display:block;font-size:30px;color:var(--head)}
-.scroll{overflow-x:auto;padding:6px 12px}table{border-collapse:collapse;width:100%;font-size:12.5px}
-th{text-align:left;color:var(--muted);font-size:11.5px;padding:8px;border-bottom:2px solid var(--head)}
-td{padding:6px 8px;border-bottom:1px solid var(--line)}
-td input,td select{font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;width:100%;min-width:130px;padding:5px 6px}
+.scroll{overflow-x:auto;padding:6px 10px}table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{text-align:left;color:var(--muted);font-size:11.5px;padding:8px 5px;border-bottom:2px solid var(--head)}
+td{padding:6px 5px;border-bottom:1px solid var(--line)}
+td input,td select{font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;width:100%;min-width:0;padding:4px 5px}
 td input:focus,td select:focus{border-color:var(--blue);background:var(--surface)}option{background:var(--surface)}
 .add{margin-top:12px}a{color:var(--head)}#msg{font-size:12px;color:var(--muted)}
 [hidden]{display:none!important}
@@ -42,7 +42,7 @@ button.ghost{color:var(--head)}button[data-del]{color:var(--danger)}nav button{c
 header{flex-wrap:wrap}.tools{margin-left:auto;display:flex;align-items:center;gap:8px}#out{margin-left:0}
 #color{width:40px;height:36px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
 td{vertical-align:top;overflow-wrap:anywhere}
-td textarea{display:block;font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;width:100%;min-width:150px;padding:5px 6px;resize:none;overflow:hidden}
+td textarea{display:block;font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;width:100%;min-width:0;padding:4px 5px;resize:none;overflow:hidden}
 td textarea:focus{border-color:var(--blue);background:var(--surface)}
 #gate{position:fixed;inset:0;max-width:none;margin:0;border:0;border-radius:0;z-index:5;display:flex;overflow:auto;padding:20px;background:color-mix(in srgb,var(--blue) 28%,var(--bg))}
 .card{margin:auto;width:100%;max-width:400px;background:var(--surface);border-radius:14px;padding:36px 28px;text-align:center}
@@ -50,6 +50,32 @@ td textarea:focus{border-color:var(--blue);background:var(--surface)}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 #creds{display:grid;gap:10px}
 button.text{background:none;color:var(--head);text-decoration:underline;font-weight:400;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:8px;max-width:160px;margin-top:6px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--head);text-decoration:none;font-size:13px}
+.chip img{width:20px;height:20px;border-radius:4px;flex:none}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table{table-layout:fixed}td input[type=date]{font-size:12px}
+.chip{max-width:100%}button[data-del]{white-space:normal;padding:4px 6px}
+@media (max-width:1200px){
+.scroll{background:none;border:0;padding:0;overflow:visible}
+table,thead,tbody,tr,td{display:block;width:auto}table{table-layout:auto}thead{display:none}
+tr{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 10px}
+td{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:start;padding:6px 0}
+td::before{content:attr(data-label);color:var(--muted);font-size:11.5px;font-weight:600;padding-top:6px}
+td[colspan]::before,td[data-label=""]::before{display:none}td[colspan],td[data-label=""]{display:block}
+td:last-child{border-bottom:0}
+}
+
+:root{--pb:#fff;--pk:#000;--pbp:38%;--pkp:45%}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--pb:#1d2135;--pk:#fff;--pbp:34%;--pkp:55%}}
+:root[data-theme=dark]{--pb:#1d2135;--pk:#fff;--pbp:34%;--pkp:55%}
+td select{appearance:none;-webkit-appearance:none;border-radius:999px;font-weight:600;padding:5px 26px 5px 12px;border:1px solid var(--line);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center;cursor:pointer;text-overflow:ellipsis}
+td select[data-v]{background-color:color-mix(in srgb,var(--t) var(--pbp),var(--pb));color:color-mix(in srgb,var(--t) var(--pkp),var(--pk));border-color:transparent}
+td select[data-v=""]{background-color:var(--surface);color:inherit;border-color:var(--line)}
+td select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;border-color:var(--blue)}
+td select option{color:var(--ink);font-weight:400}
+[data-v="not-started"]{--t:#8a90ab}[data-v="in-progress"]{--t:#E0B93A}[data-v="submitted"]{--t:#4169E1}[data-v="completed"]{--t:#3FA55B}[data-v="not-applicable"]{--t:#9a7fc4}[data-v="upcoming"]{--t:#4169E1}[data-v="done"]{--t:#3FA55B}[data-v="rescheduled"]{--t:#E08A3A}[data-v="cancelled"]{--t:#C24F6A}[data-v="yes"]{--t:#3FA55B}[data-v="no"]{--t:#C24F6A}[data-v="application"]{--t:#4169E1}[data-v="entrance-exam"]{--t:#8A5CD6}[data-v="scholarship"]{--t:#2FA38A}[data-v="interview"]{--t:#E08A3A}[data-v="results"]{--t:#D6538F}[data-v="enrollment"]{--t:#3FA55B}[data-v="other"]{--t:#8a90ab}
+@media (max-width:1200px){td select{width:auto;max-width:100%;justify-self:start}}
+.pill{display:inline-block;max-width:100%;border-radius:999px;padding:5px 12px;font-weight:600;background:color-mix(in srgb,var(--t,#8a90ab) var(--pbp),var(--pb));color:color-mix(in srgb,var(--t,#8a90ab) var(--pkp),var(--pk))}
+td select{width:auto;max-width:100%;padding:6px 26px 6px 12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%23888'/%3E%3C/svg%3E")!important;field-sizing:content}
 </style>
 </head>
 <body>
@@ -77,16 +103,38 @@ const S=['Not started','In progress','Submitted','Completed','Not applicable'];
 const T={
 unis:{name:'University Directory',sub:'One row per university. Add the official application portal and the key dates you have verified.',cols:[['u','University'],['campus','Campus / Location'],['link','Official Application Link','url'],['opens','Application Opens','date'],['due','Application Deadline','date'],['exam','Entrance Exam Date','date'],['sch','Scholarship Deadline','date'],['fee','Application Fee'],['contact','Contact / Office'],['notes','Notes']]},
 reqs:{name:'Requirements Tracker',sub:'Use one row per requirement per student per university.',cols:[['s','Student Name'],['u','University'],['req','Requirement'],['due','Due Date','date'],['status','Status',S],['sent','Date Submitted','date'],['link','File / Folder Link','url'],['ok','Verified?',['Yes','No']],['notes','Notes']]},
-dates:{name:'Important Dates',sub:'Add one row per event, including the university and student concerned.',cols:[['date','Date','date'],['s','Student Name'],['u','University'],['event','Event / Milestone'],['cat','Category',['Application','Entrance exam','Scholarship','Interview','Results','Enrollment']],['status','Status',S],['notes','Notes / Link']]}};
+dates:{name:'Important Dates',sub:'Deadlines, exam dates and requirement due dates from the other tabs appear here automatically. Set their category, status and notes, and add any other events yourself.',cols:[['date','Date','date'],['s','Student Name'],['u','University'],['event','Event / Milestone'],['cat','Category',['Application','Entrance Exam','Scholarship','Interview','Results','Enrollment','Other']],['status','Status',['Upcoming','Done','Rescheduled','Cancelled']],['notes','Notes / Link']]}};
 const data={unis:{},reqs:{},dates:{}};
 let ref=null,stop=null,loaded=false,tab='dashboard';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rows=k=>Object.entries(data[k]).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
 const left=d=>{const n=new Date();n.setHours(0,0,0,0);return Math.round((new Date(d+'T00:00')-n)/864e5)};
-const link=v=>/^https:\/\//.test(v||'')?`<a href="${esc(v)}" target="_blank" rel="noopener">Open</a>`:esc(v);
-function table(head,body,empty){return `<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="${head.length}">${empty}</td></tr>`}</tbody></table></div>`}
+const NAMES={'drive.google.com':'Google Drive','docs.google.com':'Google Docs','sheets.google.com':'Google Sheets','forms.gle':'Google Forms'};
+const link=v=>{
+ if(!/^https:\/\//.test(v||''))return esc(v);
+ let h='';try{h=new URL(v).hostname.replace(/^www\./,'')}catch(e){return esc(v)}
+ return `<a class="chip" href="${esc(v)}" target="_blank" rel="noopener" title="${esc(v)}"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=64" alt="" onerror="this.style.display='none'"><span>${esc(NAMES[h]||h)}</span></a>`};
+function table(head,body,empty,w=[]){return `<div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th${w[i]?` style="width:${w[i]}"`:''}>${h}</th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="${head.length}">${empty}</td></tr>`}</tbody></table></div>`}
 const tr=a=>`<tr>${a.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+const FIN={Completed:'Done',Submitted:'Done','Not applicable':'Cancelled'};
+function autoDates(){
+ const o=[];
+ const add=(id,date,u,s,event,cat,st,src)=>{if(!date)return;const v=data.dates[id]||{};o.push({id,auto:1,src,srcS:!!s,date,u,s:s||v.s||'',event,cat:v.cat||cat,status:v.status||st||'Upcoming',notes:v.notes||''})};
+ rows('unis').forEach(([id,d])=>{const u=d.u||'';
+  add('a_u'+id+'_due',d.due,u,'','Application deadline','Application','','From Universities');
+  add('a_u'+id+'_exam',d.exam,u,'','Entrance exam','Entrance Exam','','From Universities');
+  add('a_u'+id+'_sch',d.sch,u,'','Scholarship deadline','Scholarship','','From Universities')});
+ rows('reqs').forEach(([id,d])=>add('a_r'+id,d.due,d.u||'',d.s,'Requirement due: '+(d.req||'(untitled)'),'Application',FIN[d.status],'From Requirements'));
+ return o.sort((a,b)=>a.date.localeCompare(b.date));
+}
+const allDates=()=>[...autoDates(),...rows('dates').filter(([id])=>!id.startsWith('a_')).map(([id,d])=>({id,...d}))];
+const ctl=(id,k,l,type,v)=>{
+ const a=`data-id="${esc(id)}" data-k="${k}" aria-label="${l}"`;
+ if(Array.isArray(type))return `<select ${a} data-v="${esc(String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,'-'))}"><option value=""></option>${(v&&!type.includes(v)?[...type,v]:type).map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ return (type==='date'?`<input ${a} type="date" value="${esc(v)}">`:`<textarea ${a} rows="1">${esc(v)}</textarea>`)+(type==='url'&&/^https:\/\//.test(v||'')?link(v):'');
+};
+const pill=v=>v?`<span class="pill" data-v="${esc(String(v).toLowerCase().replace(/[^a-z0-9]+/g,'-'))}">${esc(v)}</span>`:'';
 const title=(t,s)=>`<h1>${t}</h1><p class="sub">${s}</p>`;
 function render(){
  const names={dashboard:'Dashboard',unis:'Universities',reqs:'Requirements',dates:'Important Dates',guide:'Quick Guide'};
@@ -94,31 +142,29 @@ function render(){
  let h='';
  if(tab==='dashboard'){
   const r=rows('reqs').map(x=>x[1]);
-  const soon=rows('dates').map(x=>x[1]).filter(d=>d.date&&left(d.date)>=0&&left(d.date)<=14&&!['Completed','Submitted','Not applicable'].includes(d.status)).sort((a,b)=>a.date.localeCompare(b.date));
+  const soon=allDates().filter(d=>d.date&&left(d.date)>=0&&left(d.date)<=14&&!['Done','Cancelled','Completed','Submitted','Not applicable'].includes(d.status)).sort((a,b)=>a.date.localeCompare(b.date));
   const st=[['Total universities',rows('unis').filter(x=>x[1].u).length],['Requirements completed',r.filter(x=>['Completed','Submitted'].includes(x.status)).length],['Requirements outstanding',r.filter(x=>!['Completed','Submitted','Not applicable'].includes(x.status)).length],['Upcoming dates (14 days)',soon.length]];
   h=title('College Applications | Dashboard','A live overview of deadlines, progress and outstanding requirements. This page updates from the other tabs.')
   +`<div class="stats">${st.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`
   +'<h2 class="red">Urgent deadlines: today through the next 14 days</h2>'
-  +table(['Date','Student','University','Deadline / Event','Category','Status','Days Left','Notes'],soon.map(d=>tr([esc(d.date),esc(d.s),esc(d.u),esc(d.event),esc(d.cat),esc(d.status),left(d.date),esc(d.notes)])).join(''),'No urgent deadlines. Add dates in the Important Dates tab.')
+  +table(['Date','Student','University','Deadline / Event','Category','Status','Days Left','Notes'],soon.map(d=>tr([esc(d.date),esc(d.s),esc(d.u),esc(d.event),pill(d.cat),pill(d.status),left(d.date),esc(d.notes)])).join(''),'No urgent deadlines. Add dates in the Important Dates tab.',['100px','','','','138px','124px','70px',''])
   +'<h2>Application deadlines: all universities</h2>'
-  +table(['University','Campus','Application Deadline','Entrance Exam','Scholarship Deadline','Application Link','Contact','Notes'],rows('unis').map(([,d])=>tr([esc(d.u),esc(d.campus),esc(d.due),esc(d.exam),esc(d.sch),link(d.link),esc(d.contact),esc(d.notes)])).join(''),'Add universities in the Universities tab.');
+  +table(['University','Campus','Application Deadline','Entrance Exam','Scholarship Deadline','Application Link','Contact','Notes'],rows('unis').map(([,d])=>tr([esc(d.u),esc(d.campus),esc(d.due),esc(d.exam),esc(d.sch),link(d.link),esc(d.contact),esc(d.notes)])).join(''),'Add universities in the Universities tab.',['','','100px','100px','100px','','','']);
  }else if(tab==='guide'){
   h=title('College Applications Tracker | Quick Guide','A personal tracker for your college applications.')+table(['Step','What to do','Notes'],[
   ['1','Add universities','Enter one university per row. Include the official application link and key dates.'],
   ['2','Add requirements','Create one row for every requirement for every student and university combination.'],
-  ['3','Add important dates','Record entrance exams, scholarship deadlines, interviews, results and enrollment dates.'],
+  ['3','Check important dates','Deadlines, exam dates and requirement due dates appear here automatically. Set their category, status and notes, and add other events such as interviews, results and enrollment.'],
   ['4','Update statuses','Use the dropdowns: Not started, In progress, Submitted, Completed or Not applicable.'],
   ['5','Check Dashboard','Urgent deadlines show items within the next 14 days. Update dates regularly.'],
-  ['Important','Privacy','Do not store passwords, government ID numbers or other sensitive information in this tracker.']].map(tr).join(''));
+  ['Important','Privacy','Do not store passwords, government ID numbers or other sensitive information in this tracker.']].map(tr).join(''),'',['90px','220px','']);
  }else{
-  const t=T[tab];
-  h=title(t.name,t.sub)+table([...t.cols.map(c=>c[1]),''],rows(tab).map(([id,d])=>tr([...t.cols.map(([k,l,type])=>{
-   const a=`data-id="${esc(id)}" data-k="${k}" aria-label="${l}"`;
-   if(Array.isArray(type))return `<select ${a}><option value=""></option>${type.map(o=>`<option ${d[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;
-   return (type==='date'?`<input ${a} type="date" value="${esc(d[k])}">`:`<textarea ${a} rows="1">${esc(d[k])}</textarea>`)+(type==='url'&&/^https:\/\//.test(d[k]||'')?link(d[k]):'');
-  }),`<button data-del="${esc(id)}">Delete</button>`])).join(''),'No entries yet. Press “Add” to start.')+'<button class="add" data-add>Add</button>';
+  const t=T[tab],list=tab==='dates'?allDates().map(d=>[d.id,d]):rows(tab);
+  const fixed=(d,k)=>d.auto&&(['date','u','event'].includes(k)||(k==='s'&&d.srcS));
+  h=title(t.name,t.sub)+table([...t.cols.map(c=>c[1]),''],list.map(([id,d])=>tr([...t.cols.map(([k,l,type])=>fixed(d,k)?esc(d[k]):ctl(id,k,l,type,d[k])),d.auto?`<span class="sub">${d.src}</span>`:`<button data-del="${esc(id)}">Delete</button>`])).join(''),'No entries yet. Press “Add” to start.',[...t.cols.map(c=>c[2]==='date'?'136px':Array.isArray(c[2])?(c[2].length<3?'88px':'142px'):''),'92px'])+'<button class="add" data-add>Add</button>';
  }
  $('view').innerHTML=h;
+ document.querySelectorAll('#view table').forEach(t=>{const hd=[...t.querySelectorAll('th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=c.colSpan>1?'':(hd[i]||'')))});
  grow();
 }
 const busy=()=>/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&$('view').contains(document.activeElement);
@@ -155,6 +201,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  const {id,k}=e.target.dataset;if(!id)return;
+ if(e.target.tagName==='SELECT')e.target.dataset.v=e.target.value.toLowerCase().replace(/[^a-z0-9]+/g,'-');
  const t=tab,v=e.target.value;data[t][id]={...data[t][id],[k]:v};
  save();
 });
