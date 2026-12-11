@@ -135,6 +135,7 @@ const ctl=(id,k,l,type,v)=>{
  return (type==='date'?`<input ${a} type="date" value="${esc(v)}">`:`<textarea ${a} rows="1">${esc(v)}</textarea>`)+(type==='url'&&/^https:\/\//.test(v||'')?link(v):'');
 };
 const pill=v=>v?`<span class="pill" data-v="${esc(String(v).toLowerCase().replace(/[^a-z0-9]+/g,'-'))}">${esc(v)}</span>`:'';
+const daysPill=n=>`<span class="pill" data-v="${n<=5?'no':n<=10?'in-progress':'done'}">${n}</span>`;
 const title=(t,s)=>`<h1>${t}</h1><p class="sub">${s}</p>`;
 function render(){
  const names={dashboard:'Dashboard',unis:'Universities',reqs:'Requirements',dates:'Important Dates',guide:'Quick Guide'};
@@ -147,7 +148,7 @@ function render(){
   h=title('College Applications | Dashboard','A live overview of deadlines, progress and outstanding requirements. This page updates from the other tabs.')
   +`<div class="stats">${st.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`
   +'<h2 class="red">Urgent deadlines: today through the next 14 days</h2>'
-  +table(['Date','Student','University','Deadline / Event','Category','Status','Days Left','Notes'],soon.map(d=>tr([esc(d.date),esc(d.s),esc(d.u),esc(d.event),pill(d.cat),pill(d.status),left(d.date),esc(d.notes)])).join(''),'No urgent deadlines. Add dates in the Important Dates tab.',['100px','','','','138px','124px','70px',''])
+  +table(['Date','Student','University','Deadline / Event','Category','Status','Days Left','Notes'],soon.map(d=>tr([esc(d.date),esc(d.s),esc(d.u),esc(d.event),pill(d.cat),pill(d.status),daysPill(left(d.date)),esc(d.notes)])).join(''),'No urgent deadlines. Add dates in the Important Dates tab.',['100px','','','','138px','124px','70px',''])
   +'<h2>Application deadlines: all universities</h2>'
   +table(['University','Campus','Application Deadline','Entrance Exam','Scholarship Deadline','Application Link','Contact','Notes'],rows('unis').map(([,d])=>tr([esc(d.u),esc(d.campus),esc(d.due),esc(d.exam),esc(d.sch),link(d.link),esc(d.contact),esc(d.notes)])).join(''),'Add universities in the Universities tab.',['','','100px','100px','100px','','','']);
  }else if(tab==='guide'){
