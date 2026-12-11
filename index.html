@@ -158,6 +158,10 @@ button.pen svg{width:14px;height:14px}
 .lk .chip{margin-top:0;min-width:0;flex:0 1 auto;padding:5px 10px;gap:6px}
 .lk .pen{flex:none;padding:3px}
 .lk .pen svg{width:13px;height:13px}
+/* university dropdown: the select fills the whole pill so its focus ring and menu line up with the pill */
+td .upill.sel{padding:0}
+td .upill.sel select{padding:6px 28px 6px 14px;border-radius:999px;outline:none;background-color:transparent}
+.upill.sel:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--blue)) 35%,transparent)}
 </style>
 </head>
 <body>
