@@ -117,12 +117,12 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('focusout',()=>setTimeout(()=>{if(loaded&&!busy()&&!document.activeElement.closest('button'))render()},200));
 firebase.initializeApp({
-    apiKey: "AIzaSyASQrZ_38HBGTrT2-9kqWEwmwZRPQlrup0",
-    authDomain: "schedule-maker-5ad14.firebaseapp.com",
-    projectId: "schedule-maker-5ad14",
-    storageBucket: "schedule-maker-5ad14.firebasestorage.app",
-    messagingSenderId: "293795346593",
-    appId: "1:293795346593:web:b54c2160140d9e144158e0",
+    apiKey: "AIzaSyBCFEjX7_sHn9kT798JiJv60TcKpuifWe8",
+    authDomain: "uniquestforscholarsph.firebaseapp.com",
+    projectId: "uniquestforscholarsph",
+    storageBucket: "uniquestforscholarsph.firebasestorage.app",
+    messagingSenderId: "506797220418",
+    appId: "1:506797220418:web:1f422a239f171b159943db"
 });
 const auth=firebase.auth(),store=firebase.firestore();
 const clear=()=>{for(const k in data)data[k]={}};
