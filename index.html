@@ -115,14 +115,14 @@ td>.sub{margin:6px 0}
 #presets button[aria-pressed=true]{box-shadow:0 0 0 2px var(--d)}
 .upill.sel,.upill.ro{padding-left:14px}
 /* dashboard cards */
-#view h2{display:flex;align-items:center;gap:10px;margin:28px 0 10px;padding:16px 22px;border-radius:14px;color:var(--on,#fff);font-size:17px;background:linear-gradient(110deg,color-mix(in srgb,var(--blue) 62%,#fff),var(--blue))}
-#view h2::before{content:'';width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+#view h2{display:flex;align-items:center;gap:8px;margin:20px 0 8px;padding:10px 18px;border-radius:12px;color:var(--on,#fff);font-size:14.5px;background:linear-gradient(110deg,color-mix(in srgb,var(--blue) 62%,#fff),var(--blue))}
+#view h2::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
 #view h2.red{color:#fff;background:linear-gradient(110deg,#dba3ae,#c27888)}
 @media (min-width:1261px){
-#view h2{margin-bottom:0;border-radius:14px 14px 0 0}
-#view h2+.scroll{border-radius:0 0 14px 14px;border-top:0;padding:4px 20px 8px;box-shadow:0 2px 10px color-mix(in srgb,var(--blue) 8%,transparent)}
-#view h2+.scroll th{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:600;padding:14px 8px 12px;border-bottom:1px solid var(--line)}
-#view h2+.scroll td{padding:13px 8px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+#view h2{margin-bottom:0;border-radius:12px 12px 0 0}
+#view h2+.scroll{border-radius:0 0 12px 12px;border-top:0;padding:0 14px 4px;box-shadow:0 2px 10px color-mix(in srgb,var(--blue) 8%,transparent)}
+#view h2+.scroll th{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:600;padding:9px 8px 7px;border-bottom:1px solid var(--line)}
+#view h2+.scroll td{padding:7px 8px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
 #view h2+.scroll tbody tr:last-child td{border-bottom:0}
 }
 /* contrast safeguards: neutral surfaces and lines that work with any accent */
@@ -137,6 +137,10 @@ nav button{color:color-mix(in srgb,var(--ink) 72%,var(--bg))}
 #view h2{background:linear-gradient(110deg,var(--blue),color-mix(in srgb,var(--blue) 80%,#000))}
 #view h2.red{background:linear-gradient(110deg,#c9707f,#a94d63)}
 @media (min-width:1261px){#view h2+.scroll td{border-bottom-color:var(--line)}}
+#view h2+.scroll table{font-size:12px}
+#view h2+.scroll .pill{padding:3px 10px;font-size:11.5px}
+#view h2+.scroll .upill.ro{padding:3px 12px;font-size:12px}
+#view h2+.scroll .chip{padding:3px 10px;font-size:12px;margin-top:0}#view h2+.scroll .chip img{width:16px;height:16px}
 /* display name */
 #me{display:flex;flex-direction:column;align-items:center;margin:0 6px;font-size:13px;font-weight:400;color:var(--muted);line-height:1.3}
 #me .who{display:flex;align-items:center;gap:6px;min-height:28px}
