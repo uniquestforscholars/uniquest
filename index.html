@@ -10,7 +10,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141726;--surface:#1d2135;--ink:#e6e9f5;--head:#aebffa;--line:#303758;--muted:#9aa2c0;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#141726;--surface:#1d2135;--ink:#e6e9f5;--head:#aebffa;--line:#303758;--muted:#9aa2c0;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13.5px Poppins,sans-serif}
-main{max-width:1500px;margin:auto;padding:28px 24px 80px}
+main{max-width:1800px;margin:auto;padding:28px 24px 80px}
 header{display:flex;align-items:center;gap:10px;margin-bottom:22px;color:var(--head);font-size:30px;font-weight:700}
 header img{height:40px}header small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
 nav{display:flex;gap:6px;overflow-x:auto;border-bottom:2px solid var(--head);margin-bottom:20px}
@@ -60,14 +60,13 @@ button.text{background:none;color:var(--head);text-decoration:underline;font-wei
 .chip img{width:20px;height:20px;border-radius:4px;flex:none}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 table{table-layout:fixed}td input[type=date]{font-size:12px}
 .chip{max-width:100%}button[data-del]{white-space:normal;padding:4px 6px}
-@media (max-width:1200px){
-.scroll{background:none;border:0;padding:0;overflow:visible}
-table,thead,tbody,tr,td{display:block;width:auto}table{table-layout:auto}thead{display:none}
-tr{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 10px}
-td{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:start;padding:6px 0}
-td::before{content:attr(data-label);color:var(--muted);font-size:11.5px;font-weight:600;padding-top:6px}
-td[colspan]::before,td[data-label=""]::before{display:none}td[colspan],td[data-label=""]{display:block}
-td:last-child{border-bottom:0}
+.scroll.stack{background:none;border:0;padding:0;overflow:visible;box-shadow:none}
+.stack table,.stack thead,.stack tbody,.stack tr,.stack td{display:block;width:auto}.stack table{table-layout:auto;min-width:0!important}.stack thead{display:none}
+.stack tr{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 10px}
+.stack td{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:start;padding:6px 0}
+.stack td::before{content:attr(data-label);color:var(--muted);font-size:11.5px;font-weight:600;padding-top:6px}
+.stack td[colspan]::before,.stack td[data-label=""]::before{display:none}.stack td[colspan],.stack td[data-label=""]{display:block}
+.stack td:last-child{border-bottom:0}
 }
 
 :root{--pb:#fff;--pk:#000;--pbp:38%;--pkp:45%}
@@ -79,7 +78,7 @@ td select[data-v=""]{background-color:var(--surface);color:inherit;border-color:
 td select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;border-color:var(--blue)}
 td select option{color:var(--ink);font-weight:400}
 [data-v="not-started"]{--t:#8a90ab}[data-v="in-progress"]{--t:#E0B93A}[data-v="submitted"]{--t:#4169E1}[data-v="completed"]{--t:#3FA55B}[data-v="not-applicable"]{--t:#9a7fc4}[data-v="upcoming"]{--t:#4169E1}[data-v="done"]{--t:#3FA55B}[data-v="rescheduled"]{--t:#E08A3A}[data-v="cancelled"]{--t:#C24F6A}[data-v="yes"]{--t:#3FA55B}[data-v="no"]{--t:#C24F6A}[data-v="application"]{--t:#4169E1}[data-v="entrance-exam"]{--t:#8A5CD6}[data-v="scholarship"]{--t:#2FA38A}[data-v="interview"]{--t:#E08A3A}[data-v="results"]{--t:#D6538F}[data-v="enrollment"]{--t:#3FA55B}[data-v="other"]{--t:#8a90ab}
-@media (max-width:1200px){td select{width:auto;max-width:100%;justify-self:start}}
+.stack td select{width:auto;max-width:100%;justify-self:start}
 .pill{display:inline-block;max-width:100%;border-radius:999px;padding:5px 12px;font-weight:600;background:color-mix(in srgb,var(--t,#8a90ab) var(--pbp),var(--pb));color:color-mix(in srgb,var(--t,#8a90ab) var(--pkp),var(--pk))}
 td select{width:auto;max-width:100%;padding:6px 26px 6px 12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%23888'/%3E%3C/svg%3E")!important;field-sizing:content}
 #theme{position:relative;font-size:13px;font-weight:600}
@@ -107,7 +106,7 @@ nav,th{border-bottom-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
 td,th{overflow-wrap:break-word;word-break:normal;hyphens:none}
 th{overflow-wrap:normal;word-break:keep-all;hyphens:none}
 td>.sub{margin:6px 0}
-@media (min-width:1201px){table{min-width:var(--mw,calc(var(--n,8)*122px))}}
+@media (min-width:1261px){table{min-width:var(--mw,calc(var(--n,8)*122px))}}
 .upill{background:color-mix(in srgb,var(--c,#8a90ab) 15%,var(--surface));border-color:color-mix(in srgb,var(--c,#8a90ab) 40%,transparent);color:color-mix(in srgb,var(--c,#8a90ab) 45%,var(--ink));border-radius:20px}
 .upill:focus-within{border-color:var(--c,var(--blue))}
 .upill.ro>span{white-space:normal;overflow:visible;text-overflow:clip}
@@ -120,7 +119,7 @@ td>.sub{margin:6px 0}
 #view h2{display:flex;align-items:center;gap:10px;margin:28px 0 10px;padding:16px 22px;border-radius:14px;color:var(--on,#fff);font-size:17px;background:linear-gradient(110deg,color-mix(in srgb,var(--blue) 62%,#fff),var(--blue))}
 #view h2::before{content:'';width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
 #view h2.red{color:#fff;background:linear-gradient(110deg,#dba3ae,#c27888)}
-@media (min-width:1201px){
+@media (min-width:1261px){
 #view h2{margin-bottom:0;border-radius:14px 14px 0 0}
 #view h2+.scroll{border-radius:0 0 14px 14px;border-top:0;padding:4px 20px 8px;box-shadow:0 2px 10px color-mix(in srgb,var(--blue) 8%,transparent)}
 #view h2+.scroll th{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:600;padding:14px 8px 12px;border-bottom:1px solid var(--line)}
@@ -138,7 +137,7 @@ nav button{color:color-mix(in srgb,var(--ink) 72%,var(--bg))}
 .upill{background:color-mix(in srgb,var(--c,#8a90ab) 20%,var(--surface));border-color:color-mix(in srgb,var(--c,#8a90ab) 55%,transparent);color:color-mix(in srgb,var(--c,#8a90ab) 38%,var(--ink))}
 #view h2{background:linear-gradient(110deg,var(--blue),color-mix(in srgb,var(--blue) 80%,#000))}
 #view h2.red{background:linear-gradient(110deg,#c9707f,#a94d63)}
-@media (min-width:1201px){#view h2+.scroll td{border-bottom-color:var(--line)}}
+@media (min-width:1261px){#view h2+.scroll td{border-bottom-color:var(--line)}}
 /* display name */
 #me{display:flex;flex-direction:column;align-items:center;margin:0 6px;font-size:13px;font-weight:400;color:var(--muted);line-height:1.3}
 #me .who{display:flex;align-items:center;gap:6px;min-height:28px}
@@ -151,6 +150,11 @@ button.pen svg{width:14px;height:14px}
 #nameStep{display:grid;gap:10px}
 #nameStep .sub{margin:0 0 6px}
 #nameIn{text-align:center;font-size:16px}
+.stack td .upill.sel{max-width:100%;min-width:0}.stack td .upill.sel select{max-width:100%;min-width:0;width:100%}
+.lk{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+.lk .chip{margin-top:0;min-width:0;flex:0 1 auto;padding:5px 10px;gap:6px}
+.lk .pen{flex:none;padding:3px}
+.lk .pen svg{width:13px;height:13px}
 </style>
 </head>
 <body>
@@ -182,7 +186,7 @@ unis:{name:'University Directory',cols:[['u','University','unipill'],['campus','
 reqs:{name:'Requirements Tracker',cols:[['s','Student Name'],['u','University','uni'],['req','Requirement'],['due','Due Date','date'],['status','Status',S],['sent','Date Submitted','date'],['link','File / Folder Link','url'],['ok','Verified?',['Yes','No']],['notes','Notes']]},
 dates:{name:'Important Dates',cols:[['date','Date','date'],['s','Student Name'],['u','University','uni'],['event','Event / Milestone'],['cat','Category',['Application','Entrance Exam','Scholarship','Interview','Results','Enrollment','Other']],['status','Status',['Upcoming','Done','Rescheduled','Cancelled']],['notes','Notes / Link']]}};
 const data={unis:{},reqs:{},dates:{},name:''};
-let ref=null,stop=null,loaded=false,tab='dashboard';
+let ref=null,stop=null,loaded=false,tab='dashboard';let editing=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rows=k=>Object.entries(data[k]).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
@@ -192,11 +196,12 @@ const link=v=>{
  if(!/^https:\/\//.test(v||''))return esc(v);
  let h='';try{h=new URL(v).hostname.replace(/^www\./,'')}catch(e){return esc(v)}
  return `<a class="chip" href="${esc(v)}" target="_blank" rel="noopener" title="${esc(v)}"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=64" alt="" onerror="this.style.display='none'"><span>${esc(NAMES[h]||h)}</span></a>`};
-function table(head,body,empty,w=[]){
- const cx=table.cx||(table.cx=document.createElement('canvas').getContext('2d'));cx.font='700 11.5px Poppins,sans-serif';
- const need=h=>Math.ceil(Math.max(0,...String(h).split(/\s+/).map(x=>cx.measureText(x).width))*1.35+22);
+function table(head,body,empty,w=[],up=0){
+ const cx=table.cx||(table.cx=document.createElement('canvas').getContext('2d'));
+ cx.font=up?'600 11px Poppins,sans-serif':'700 11.5px Poppins,sans-serif';
+ const need=h=>Math.ceil(Math.max(0,...String(h).split(/\s+/).map(x=>{x=up?x.toUpperCase():x;return cx.measureText(x).width+(up?x.length*.66:0)}))*1.03+(up?16:10)+2);
  const W=head.map((h,i)=>w[i]?Math.max(parseInt(w[i]),need(h)):0);
- const free=W.filter(x=>!x).length,fw=Math.max(96,...head.map((h,i)=>W[i]?0:need(h)));
+ const free=W.filter(x=>!x).length,fw=Math.max(60,...head.map((h,i)=>W[i]?0:need(h)));
  const mw=W.reduce((a,b)=>a+b,0)+free*fw;
  return `<div class="scroll"><table style="--n:${head.length};--mw:${mw}px"><thead><tr>${head.map((h,i)=>`<th${W[i]?` style="width:${W[i]}px"`:''}>${h}</th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="${head.length}">${empty}</td></tr>`}</tbody></table></div>`}
 const tr=a=>`<tr>${a.map(c=>`<td>${c}</td>`).join('')}</tr>`;
@@ -212,19 +217,21 @@ function autoDates(){
  return o.sort((a,b)=>a.date.localeCompare(b.date));
 }
 const allDates=()=>[...autoDates(),...rows('dates').filter(([id])=>!id.startsWith('a_')).map(([id,d])=>({id,...d}))];
+const PEN='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
 const ctl=(id,k,l,type,v)=>{
  const a=`data-id="${esc(id)}" data-k="${k}" aria-label="${l}"`;
+ if(type==='url'&&/^https:\/\//.test(v||'')&&editing!==id+'|'+k)return `<span class="lk">${link(v)}<button type="button" class="pen" data-edit="${esc(id)}|${k}" aria-label="Edit link" title="Edit link">${PEN}</button></span>`;
  if(type==='unipill'){const r=rows('unis').findIndex(([i])=>i===id);return `<span class="upill" style="--c:${esc((data.unis[id]||{}).color||PAL[Math.max(r,0)%PAL.length])}"><input type="color" data-id="${esc(id)}" data-k="color" aria-label="University color" value="${esc((data.unis[id]||{}).color||PAL[Math.max(r,0)%PAL.length])}"><textarea ${a} rows="1">${esc(v)}</textarea></span>`}
  if(type==='uni'){const n=[...new Set(rows('unis').map(([,d])=>d.u).filter(Boolean))];if(v&&!n.includes(v))n.push(v);return `<span class="upill sel" style="--c:${uniColor(v)}"><select ${a}><option value=""></option>${n.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></span>`}
  if(Array.isArray(type))return `<select ${a} data-v="${esc(String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,'-'))}"><option value=""></option>${(v&&!type.includes(v)?[...type,v]:type).map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
- return (type==='date'?`<input ${a} type="date" value="${esc(v)}">`:`<textarea ${a} rows="1">${esc(v)}</textarea>`)+(type==='url'&&/^https:\/\//.test(v||'')?link(v):'');
+ return (type==='date'?`<input ${a} type="date" value="${esc(v)}">`:`<textarea ${a} rows="1">${esc(v)}</textarea>`);
 };
 const PAL=['#9b6fe0','#4169E1','#3FA55B','#E08A3A','#C24F6A','#2BA3B8','#E0B93A','#D6579B'];
 const uniColor=n=>{const r=rows('unis'),i=r.findIndex(([,d])=>n&&d.u===n);return i<0?'#8a90ab':(r[i][1].color||PAL[i%PAL.length])};
 const upill=n=>n?`<span class="upill ro" style="--c:${uniColor(n)}"><span>${esc(n)}</span></span>`:'';
 const pill=v=>v?`<span class="pill" data-v="${esc(String(v).toLowerCase().replace(/[^a-z0-9]+/g,'-'))}">${esc(v)}</span>`:'';
 const daysPill=n=>`<span class="pill" data-v="${n<=5?'no':n<=10?'in-progress':'done'}">${n}</span>`;
-const uw=()=>{const m=Math.max(0,...rows('unis').map(([,d])=>(d.u||'').length));return Math.min(420,Math.max(180,Math.round(m*8.4+84)))+'px'};
+const uw=()=>{const m=Math.max(0,...rows('unis').map(([,d])=>(d.u||'').length));return Math.min(280,Math.max(150,Math.round(m*6+70)))+'px'};
 const title=t=>`<h1>${t}</h1>`;
 function render(){
  const names={dashboard:'Dashboard',unis:'Universities',reqs:'Requirements',dates:'Important Dates',guide:'Quick Guide'};
@@ -237,9 +244,9 @@ function render(){
   h=title('College Applications | Dashboard')
   +`<div class="stats">${st.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`
   +'<h2 class="red">Urgent Deadlines</h2>'
-  +table(['Date','Student','University','Deadline / Event','Category','Status','Days Left','Notes'],soon.map(d=>tr([esc(d.date),esc(d.s),upill(d.u),esc(d.event),pill(d.cat),pill(d.status),daysPill(left(d.date)),esc(d.notes)])).join(''),'No urgent deadlines. Add dates in the Important Dates tab.',['100px','',uw(),'','138px','124px','70px',''])
+  +table(['Date','Student','University','Deadline / Event','Category','Status','Days Left','Notes'],soon.map(d=>tr([esc(d.date),esc(d.s),upill(d.u),esc(d.event),pill(d.cat),pill(d.status),daysPill(left(d.date)),esc(d.notes)])).join(''),'No urgent deadlines. Add dates in the Important Dates tab.',['100px','',uw(),'','138px','124px','70px',''],1)
   +'<h2>Application Deadlines</h2>'
-  +table(['University','Campus','Application Deadline','Entrance Exam','Scholarship Deadline','Application Link','Contact','Notes'],rows('unis').map(([,d])=>tr([upill(d.u),esc(d.campus),esc(d.due),esc(d.exam),esc(d.sch),link(d.link),esc(d.contact),esc(d.notes)])).join(''),'Add universities in the Universities tab.',[uw(),'','124px','124px','124px','','','']);
+  +table(['University','Campus','Application Deadline','Entrance Exam','Scholarship Deadline','Application Link','Contact','Notes'],rows('unis').map(([,d])=>tr([upill(d.u),esc(d.campus),esc(d.due),esc(d.exam),esc(d.sch),link(d.link),esc(d.contact),esc(d.notes)])).join(''),'Add universities in the Universities tab.',[uw(),'','124px','124px','124px','','',''],1);
  }else if(tab==='guide'){
   h=title('College Applications Tracker | Quick Guide')+table(['Step','What to do','Notes'],[
   ['1','Add universities','Enter one university per row. Include the official application link and key dates.'],
@@ -252,18 +259,19 @@ function render(){
   const t=T[tab],all=tab==='dates'?allDates().map(d=>[d.id,d]):rows(tab);
   const hide=tab in DONE&&!show[tab],list=hide?all.filter(([,d])=>!DONE[tab].includes(d.status)):all;
   const sw=tab in DONE?`<label class="sw">Show completed<input type="checkbox" role="switch" data-show="${tab}" ${show[tab]?'checked':''}></label>`:'';
-  h=`<div class="bar">${title(t.name)}${sw}</div>`+table([...t.cols.map(c=>c[1]),''],list.map(([id,d])=>tr([...t.cols.map(([k,l,type])=>ctl(id,k,l,type,d[k])),d.auto?`<span class="sub">${d.src}</span>`:`<button data-del="${esc(id)}">Delete</button>`])).join(''),all.length&&!list.length?'Everything here is completed or cancelled. Turn on “Show completed” to see it.':'No entries yet. Press “Add” to start.',[...t.cols.map(c=>c[2]==='date'?'136px':(c[2]==='uni'||c[2]==='unipill')?uw():Array.isArray(c[2])?(c[2].length<3?'88px':'142px'):''),'128px'])+'<button class="add" data-add>Add</button>';
+  h=`<div class="bar">${title(t.name)}${sw}</div>`+table([...t.cols.map(c=>c[1]),''],list.map(([id,d])=>tr([...t.cols.map(([k,l,type])=>ctl(id,k,l,type,d[k])),d.auto?`<span class="sub">${d.src}</span>`:`<button data-del="${esc(id)}">Delete</button>`])).join(''),all.length&&!list.length?'Everything here is completed or cancelled. Turn on “Show completed” to see it.':'No entries yet. Press “Add” to start.',[...t.cols.map(c=>c[2]==='date'?'128px':c[2]==='url'?'172px':(c[2]==='uni'||c[2]==='unipill')?uw():Array.isArray(c[2])?(c[2].length<3?'88px':'142px'):''),'100px'])+'<button class="add" data-add>Add</button>';
  }
  $('view').innerHTML=h;
  document.querySelectorAll('#view table').forEach(t=>{const hd=[...t.querySelectorAll('th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=c.colSpan>1?'':(hd[i]||'')))});
- grow();
+ fitTables();
 }
 const busy=()=>/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&$('view').contains(document.activeElement);
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
 const grow=()=>document.querySelectorAll('td textarea').forEach(fit);
+const fitTables=()=>{document.querySelectorAll('#view .scroll').forEach(c=>{c.classList.remove('stack');if(c.scrollWidth>c.clientWidth+1)c.classList.add('stack')});grow()};
 document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')fit(e.target);if(e.target.dataset.k==='color'){const p=e.target.closest('.upill');if(p)p.style.setProperty('--c',e.target.value)}});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
-addEventListener('resize',grow);document.fonts.ready.then(grow);document.fonts.ready.then(()=>{if(loaded&&!busy())render()});
+addEventListener('resize',fitTables);document.fonts.ready.then(grow);document.fonts.ready.then(()=>{if(loaded&&!busy())render()});
 const root=document.documentElement;
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 const show={reqs:pref('uq-show-reqs')!=='0',dates:pref('uq-show-dates')!=='0'};
@@ -287,11 +295,13 @@ document.addEventListener('click',e=>{
  const k=tab;
  if(b.dataset.tab){tab=b.dataset.tab}
  else if('add' in b.dataset){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),row={at:Date.now()};if(k==='unis')row.color=PAL[Object.keys(data.unis).length%PAL.length];data[k][id]=row;save()}
+ else if(b.dataset.edit){editing=b.dataset.edit}
  else if(b.dataset.del){
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirm delete';return}
   const id=b.dataset.del;delete data[k][id];save()}
  else return;
  render();
+ if(b.dataset.edit){const [i,kk]=b.dataset.edit.split('|'),t=document.querySelector(`textarea[data-id="${CSS.escape(i)}"][data-k="${kk}"]`);if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
 });
 document.addEventListener('change',e=>{
  const sh=e.target.dataset.show;
@@ -304,7 +314,7 @@ document.addEventListener('change',e=>{
  data[t][id]={...data[t][id],[k]:v};
  save();
 });
-document.addEventListener('focusout',()=>setTimeout(()=>{if(loaded&&!busy()&&!document.activeElement.closest('button'))render()},200));
+document.addEventListener('focusout',()=>setTimeout(()=>{if(loaded&&!busy()&&!document.activeElement.closest('button')){editing=null;render()}},200));
 firebase.initializeApp({
     apiKey: "AIzaSyBCFEjX7_sHn9kT798JiJv60TcKpuifWe8",
     authDomain: "uniquestforscholarsph.firebaseapp.com",
