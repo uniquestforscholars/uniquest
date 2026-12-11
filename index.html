@@ -105,8 +105,9 @@ td .upill input[type=color]{width:16px;height:16px;min-width:16px;padding:0;bord
 :root[data-theme=dark]{--surface:color-mix(in srgb,var(--blue) 9%,#181b28)}
 nav,th{border-bottom-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
 td,th{overflow-wrap:break-word;word-break:normal;hyphens:none}
+th{overflow-wrap:normal;word-break:keep-all;hyphens:none}
 td>.sub{margin:6px 0}
-@media (min-width:1201px){table{min-width:calc(var(--n,8)*122px)}}
+@media (min-width:1201px){table{min-width:var(--mw,calc(var(--n,8)*122px))}}
 .upill{background:color-mix(in srgb,var(--c,#8a90ab) 15%,var(--surface));border-color:color-mix(in srgb,var(--c,#8a90ab) 40%,transparent);color:color-mix(in srgb,var(--c,#8a90ab) 45%,var(--ink));border-radius:20px}
 .upill:focus-within{border-color:var(--c,var(--blue))}
 .upill.ro>span{white-space:normal;overflow:visible;text-overflow:clip}
@@ -191,7 +192,13 @@ const link=v=>{
  if(!/^https:\/\//.test(v||''))return esc(v);
  let h='';try{h=new URL(v).hostname.replace(/^www\./,'')}catch(e){return esc(v)}
  return `<a class="chip" href="${esc(v)}" target="_blank" rel="noopener" title="${esc(v)}"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=64" alt="" onerror="this.style.display='none'"><span>${esc(NAMES[h]||h)}</span></a>`};
-function table(head,body,empty,w=[]){return `<div class="scroll"><table style="--n:${head.length}"><thead><tr>${head.map((h,i)=>`<th${w[i]?` style="width:${w[i]}"`:''}>${h}</th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="${head.length}">${empty}</td></tr>`}</tbody></table></div>`}
+function table(head,body,empty,w=[]){
+ const cx=table.cx||(table.cx=document.createElement('canvas').getContext('2d'));cx.font='700 11.5px Poppins,sans-serif';
+ const need=h=>Math.ceil(Math.max(0,...String(h).split(/\s+/).map(x=>cx.measureText(x).width))*1.35+22);
+ const W=head.map((h,i)=>w[i]?Math.max(parseInt(w[i]),need(h)):0);
+ const free=W.filter(x=>!x).length,fw=Math.max(96,...head.map((h,i)=>W[i]?0:need(h)));
+ const mw=W.reduce((a,b)=>a+b,0)+free*fw;
+ return `<div class="scroll"><table style="--n:${head.length};--mw:${mw}px"><thead><tr>${head.map((h,i)=>`<th${W[i]?` style="width:${W[i]}px"`:''}>${h}</th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="${head.length}">${empty}</td></tr>`}</tbody></table></div>`}
 const tr=a=>`<tr>${a.map(c=>`<td>${c}</td>`).join('')}</tr>`;
 const FIN={Completed:'Done',Submitted:'Done','Not applicable':'Cancelled'};
 function autoDates(){
@@ -256,7 +263,7 @@ const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
 const grow=()=>document.querySelectorAll('td textarea').forEach(fit);
 document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')fit(e.target);if(e.target.dataset.k==='color'){const p=e.target.closest('.upill');if(p)p.style.setProperty('--c',e.target.value)}});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
-addEventListener('resize',grow);document.fonts.ready.then(grow);
+addEventListener('resize',grow);document.fonts.ready.then(grow);document.fonts.ready.then(()=>{if(loaded&&!busy())render()});
 const root=document.documentElement;
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 const show={reqs:pref('uq-show-reqs')!=='0',dates:pref('uq-show-dates')!=='0'};
