@@ -106,7 +106,7 @@ nav,th{border-bottom-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
 td,th{overflow-wrap:break-word;word-break:normal;hyphens:none}
 th{overflow-wrap:normal;word-break:keep-all;hyphens:none}
 td>.sub{margin:6px 0}
-@media (min-width:1261px){table{min-width:var(--mw,calc(var(--n,8)*122px))}}
+table{min-width:var(--mw,calc(var(--n,8)*122px))}
 .upill{background:color-mix(in srgb,var(--c,#8a90ab) 15%,var(--surface));border-color:color-mix(in srgb,var(--c,#8a90ab) 40%,transparent);color:color-mix(in srgb,var(--c,#8a90ab) 45%,var(--ink));border-radius:20px}
 .upill:focus-within{border-color:var(--c,var(--blue))}
 .upill.ro>span{white-space:normal;overflow:visible;text-overflow:clip}
@@ -119,13 +119,11 @@ td>.sub{margin:6px 0}
 #view h2{display:flex;align-items:center;gap:8px;margin:20px 0 8px;padding:10px 18px;border-radius:12px;color:var(--on,#fff);font-size:14.5px;background:linear-gradient(110deg,color-mix(in srgb,var(--blue) 62%,#fff),var(--blue))}
 #view h2::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
 #view h2.red{color:#fff;background:linear-gradient(110deg,#dba3ae,#c27888)}
-@media (min-width:1261px){
 #view h2{margin-bottom:0;border-radius:12px 12px 0 0}
 #view h2+.scroll{border-radius:0 0 12px 12px;border-top:0;padding:0 14px 4px;box-shadow:0 2px 10px color-mix(in srgb,var(--blue) 8%,transparent)}
 #view h2+.scroll th{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:600;padding:9px 8px 7px;border-bottom:1px solid var(--line)}
 #view h2+.scroll td{padding:7px 8px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
 #view h2+.scroll tbody tr:last-child td{border-bottom:0}
-}
 /* contrast safeguards: neutral surfaces and lines that work with any accent */
 :root,:root:not([data-theme=light]),:root[data-theme=dark]{--head:color-mix(in srgb,var(--blue) 22%,var(--ink))}
 :root{--bg:color-mix(in srgb,var(--blue) 7%,#e9ecf3);--surface:#fff;--line:color-mix(in srgb,var(--ink) 16%,#fff);--pkp:32%;--pbp:36%}
@@ -137,7 +135,7 @@ nav button{color:color-mix(in srgb,var(--ink) 72%,var(--bg))}
 .upill{background:color-mix(in srgb,var(--c,#8a90ab) 20%,var(--surface));border-color:color-mix(in srgb,var(--c,#8a90ab) 55%,transparent);color:color-mix(in srgb,var(--c,#8a90ab) 38%,var(--ink))}
 #view h2{background:linear-gradient(110deg,var(--blue),color-mix(in srgb,var(--blue) 80%,#000))}
 #view h2.red{background:linear-gradient(110deg,#c9707f,#a94d63)}
-@media (min-width:1261px){#view h2+.scroll td{border-bottom-color:var(--line)}}
+#view h2+.scroll td{border-bottom-color:var(--line)}
 #view h2+.scroll table{font-size:12px}
 #view h2+.scroll .pill{padding:3px 10px;font-size:11.5px}
 #view h2+.scroll .upill.ro{padding:3px 12px;font-size:12px}
@@ -174,12 +172,10 @@ td .upill.sel select{padding:6px 28px 6px 14px;border-radius:999px;outline:none;
 .banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--blue) 14%,var(--surface));border:1px solid var(--blue);border-radius:10px;padding:10px 14px;margin-bottom:14px}
 .viewing .find,.viewing [data-add],.viewing [data-del],.viewing .pen{display:none!important}
 .viewing #view input,.viewing #view select,.viewing #view textarea{pointer-events:none}
-#view .scroll.sheet{padding:0;border-radius:10px;overflow-x:auto}
-.sheet table{table-layout:auto!important;min-width:1550px!important;width:100%;font-size:12.5px}
-.sheet th{background:color-mix(in srgb,var(--blue) 70%,#000);color:#fff;text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:700;padding:11px 10px;border-bottom:0;white-space:normal;vertical-align:middle}
-.sheet td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle;background:transparent}
-.sheet tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--blue) 6%,var(--surface))}
-.sheet td:first-child,.sheet th:first-child{min-width:210px}
+.dts{display:grid;gap:6px}.dt{display:flex;gap:4px;align-items:center}.dt input{flex:1;min-width:0}
+.dt b{flex:1;padding:4px 8px;border:1px solid var(--line);border-radius:6px;font-weight:600}
+.dact{display:flex;gap:4px;flex-wrap:wrap}.dact button{padding:3px 9px;font-size:11.5px;background:var(--line);color:var(--head)}
+.dt button{background:transparent;color:var(--danger);padding:2px 7px;font-size:15px}
 </style>
 </head>
 <body>
@@ -214,6 +210,11 @@ const data={unis:{},reqs:{},dates:{},name:'',email:''};
 let catalog={},isAdmin=false,viewing=null,own=null,adminView='db',adminUsers=null;
 const CATF=['u','campus','link','opens','due','exam','sch','schLink','fee','contact'];
 const eff=d=>{const c=d.cat&&catalog[d.cat];if(!c)return d;const o={...d};CATF.forEach(f=>o[f]=c[f]||'');o.notes=c.notes||'';return o};
+const dl=v=>Array.isArray(v)?v.filter(Boolean):(v?[String(v)]:[]);
+const dla=v=>Array.isArray(v)?v:(v?[String(v)]:[]);
+const dtxt=v=>dl(v).join(', ');
+const dhtml=v=>dl(v).map(x=>`<div>${esc(x)}</div>`).join('');
+const ISO=x=>/^\d{4}-\d\d-\d\d$/.test(x);
 const lockd=id=>{const d=data.unis[id];return !!(d&&d.cat&&catalog[d.cat])};
 const flash=t=>{$('msg').textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent=''},3500)};
 let ref=null,stop=null,loaded=false,tab='dashboard';let editing=null;
@@ -239,10 +240,11 @@ const FIN={Completed:'Done',Submitted:'Done','Not applicable':'Cancelled'};
 function autoDates(){
  const o=[];
  const add=(id,date,u,s,event,cat,st,src)=>{if(!date)return;const v=data.dates[id]||{};o.push({id,auto:1,src,srcS:!!s,date:v.date||date,u:v.u||u,s:v.s||s||'',event:v.event||event,cat:v.cat||cat,status:v.status||st||'Upcoming',notes:v.notes||''})};
+ const addM=(id,v,u,s,event,cat,st,src)=>{const a=dl(v).filter(ISO);a.forEach((x,i)=>add(i?id+'_'+i:id,x,u,s,a.length>1?event+' ('+(i+1)+' of '+a.length+')':event,cat,st,src))};
  rows('unis').forEach(([id,d])=>{const u=d.u||'';
-  add('a_u'+id+'_due',d.due,u,'','Application Deadline','Application','','From Universities');
-  add('a_u'+id+'_exam',d.exam,u,'','Entrance Exam','Entrance Exam','','From Universities');
-  add('a_u'+id+'_sch',d.sch,u,'','Scholarship Deadline','Scholarship','','From Universities')});
+  addM('a_u'+id+'_due',d.due,u,'','Application Deadline','Application','','From Universities');
+  addM('a_u'+id+'_exam',d.exam,u,'','Entrance Exam','Entrance Exam','','From Universities');
+  addM('a_u'+id+'_sch',d.sch,u,'','Scholarship Deadline','Scholarship','','From Universities')});
  rows('reqs').forEach(([id,d])=>add('a_r'+id,d.due,d.u||'',d.s,'Requirement Due: '+(d.req||'(untitled)'),'Application',FIN[d.status],'From Requirements'));
  return o.sort((a,b)=>a.date.localeCompare(b.date));
 }
@@ -252,7 +254,7 @@ const ctl=(id,k,l,type,v)=>{
  const a=`data-id="${esc(id)}" data-k="${k}" aria-label="${l}"`;
  if(tab==='unis'&&(CATF.includes(k)||k==='notes')){
   if(k==='u'){const c=(data.unis[id]||{}).color||PAL[Math.max(rows('unis').findIndex(([i])=>i===id),0)%PAL.length];return `<span class="upill" style="--c:${esc(c)}"><input type="color" data-id="${esc(id)}" data-k="color" aria-label="University color" value="${esc(c)}"><span class="uname">${esc(v)}</span></span>`}
-  return type==='url'?link(v):esc(v)}
+  return type==='url'?link(v):type==='date'?dhtml(v):esc(v)}
  if(type==='url'&&/^https:\/\//.test(v||'')&&editing!==id+'|'+k)return `<span class="lk">${link(v)}<button type="button" class="pen" data-edit="${esc(id)}|${k}" aria-label="Edit link" title="Edit link">${PEN}</button></span>`;
  if(type==='unipill'){const r=rows('unis').findIndex(([i])=>i===id);return `<span class="upill" style="--c:${esc((data.unis[id]||{}).color||PAL[Math.max(r,0)%PAL.length])}"><input type="color" data-id="${esc(id)}" data-k="color" aria-label="University color" value="${esc((data.unis[id]||{}).color||PAL[Math.max(r,0)%PAL.length])}"><textarea ${a} rows="1">${esc(v)}</textarea></span>`}
  if(type==='uni'){const n=[...new Set(rows('unis').map(([,d])=>d.u).filter(Boolean))];if(v&&!n.includes(v))n.push(v);return `<span class="upill sel" style="--c:${uniColor(v)}"><select ${a}><option value=""></option>${n.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></span>`}
@@ -277,11 +279,13 @@ function showResults(){
  const rank=c=>{const n=nz(c.u),ab=abbrs(c);return ab.includes(nq)?0:n===nq?0:ab.some(x=>x.startsWith(nq))?1:n.startsWith(nq)?2:3};
  const hits=Object.entries(catalog).filter(([,c])=>{if(!c.u)return false;const hay=nz(c.u+' '+(c.abbr||'')+' '+(c.campus||''));return nq.split(' ').every(t=>hay.includes(t))||hay.replace(/ /g,'').includes(cq)}).sort((a,b)=>rank(a[1])-rank(b[1])||a[1].u.localeCompare(b[1].u)).slice(0,8);
  const exact=Object.values(catalog).some(c=>(c.u||'').toLowerCase()===q);
- box.innerHTML=hits.map(([id,c])=>`<button type="button" data-pick="${esc(id)}" ${have.has(id)?'disabled':''}><b>${esc(c.u)}${c.abbr?` (${esc(c.abbr)})`:''}</b><span>${esc([c.campus,c.due?'Deadline '+c.due:''].filter(Boolean).join(' | '))}</span>${have.has(id)?'<i>Added</i>':''}</button>`).join('')
+ box.innerHTML=hits.map(([id,c])=>`<button type="button" data-pick="${esc(id)}" ${have.has(id)?'disabled':''}><b>${esc(c.u)}${c.abbr?` (${esc(c.abbr)})`:''}</b><span>${esc([c.campus,dtxt(c.due)?'Deadline '+dtxt(c.due):''].filter(Boolean).join(' | '))}</span>${have.has(id)?'<i>Added</i>':''}</button>`).join('')
   +(hits.length?'':'<p class="sub">No match in the database. Ask an admin to add this university.</p>');
 }
 const CAT=[['u','University'],['abbr','Abbreviation(s), separated by commas'],['campus','Campus / Location'],['link','Official Application Link'],['opens','Application Opens','date'],['due','Application Deadline','date'],['exam','Entrance Exam Date','date'],['sch','Scholarship Deadline','date'],['schLink','Scholarship Link'],['fee','Application Fee'],['contact','Contact / Office'],['notes','Notes (shown to users)']];
-const acell=(id,k,l,type,v)=>{const a=`data-cid="${esc(id)}" data-ck="${k}" aria-label="${l}"`;return type==='date'?`<input ${a} type="date" value="${esc(v)}">`:`<textarea ${a} rows="1">${esc(v)}</textarea>`};
+const dateCell=(id,k,l,v)=>{const key=`${esc(id)}|${k}`;return `<div class="dts" role="group" aria-label="${l}">`+dla(v).map((x,i)=>`<span class="dt">${x==='TBA'||x==='N/A'?`<b>${x}</b>`:`<input type="date" value="${esc(x)}" data-dedit="${key}|${i}" aria-label="${l} ${i+1}">`}<button type="button" data-drm="${key}|${i}" aria-label="Remove">×</button></span>`).join('')+`<span class="dact"><button type="button" data-dadd="${key}">+ Date</button><button type="button" data-dtag="${key}|TBA">TBA</button><button type="button" data-dtag="${key}|N/A">N/A</button></span></div>`};
+const setDates=(id,k,arr)=>{if(!catalog[id])return;catalog[id]={...catalog[id],[k]:arr};store.collection('uniquest_catalog').doc(id).set({[k]:arr},{merge:true}).catch(()=>flash('Could not save. Only admins can edit the database.'))};
+const acell=(id,k,l,type,v)=>{const a=`data-cid="${esc(id)}" data-ck="${k}" aria-label="${l}"`;return type==='date'?dateCell(id,k,l,v):`<textarea ${a} rows="1">${esc(v)}</textarea>`};
 const OPEN=r=>!['Completed','Submitted','Not applicable'].includes(r.status);
 function adminHTML(){
  const sub=`<div class="bar">${title('Admin')}<div class="seg"><button data-av="db" aria-pressed="${adminView==='db'}">University Database</button><button data-av="users" aria-pressed="${adminView==='users'}">Users</button></div></div>`;
@@ -293,7 +297,7 @@ function adminHTML(){
  }
  const list=Object.entries(catalog).sort((a,b)=>(a[1].u||'').localeCompare(b[1].u||''));
  return sub+'<p class="sub">Changes here update every user who selected the university.</p>'
-  +table([...CAT.map(c=>c[1]),''],list.map(([id,c])=>tr([...CAT.map(([k,l,type])=>acell(id,k,l,type,c[k])),`<button data-adel="${esc(id)}">Delete</button>`])).join(''),'No universities yet. Press “Add” to start.')
+  +table([...CAT.map(c=>c[1]),''],list.map(([id,c])=>tr([...CAT.map(([k,l,type])=>acell(id,k,l,type,c[k])),`<button data-adel="${esc(id)}">Delete</button>`])).join(''),'No universities yet. Press “Add” to start.',[...CAT.map(c=>c[2]==='date'?'230px':({u:'200px',abbr:'150px',link:'190px',schLink:'190px',campus:'150px',fee:'110px',contact:'160px',notes:'220px'}[c[0]]||'160px')),'100px'],1)
   +'<button class="add" data-aadd>Add</button>';
 }
 function loadUsers(){
@@ -323,7 +327,7 @@ function render(){
   +'<h2 class="red">Urgent Deadlines</h2>'
   +table(['Date','University','Deadline / Event','Category','Status','Days Left','Notes'],soon.map(d=>tr([esc(d.date),upill(d.u),esc(d.event),pill(d.cat),pill(d.status),daysPill(left(d.date)),esc(d.notes)])).join(''),'No urgent deadlines. Add dates in the Important Dates tab.',['100px',uw(),'','138px','124px','70px',''],1)
   +'<h2>Application Deadlines</h2>'
-  +table(['University','Campus','Application Deadline','Entrance Exam','Scholarship Deadline','Application Link','Scholarship Link','Contact','Notes'],rows('unis').map(([,d])=>tr([upill(d.u),esc(d.campus),esc(d.due),esc(d.exam),esc(d.sch),link(d.link),link(d.schLink),esc(d.contact),esc(d.notes)])).join(''),'Search for a university above to add it.',[uw(),'','124px','124px','124px','','','',''],1);
+  +table(['University','Campus','Application Deadline','Entrance Exam','Scholarship Deadline','Application Link','Scholarship Link','Contact','Notes'],rows('unis').map(([,d])=>tr([upill(d.u),esc(d.campus),esc(dtxt(d.due)),esc(dtxt(d.exam)),esc(dtxt(d.sch)),link(d.link),link(d.schLink),esc(d.contact),esc(d.notes)])).join(''),'Search for a university above to add it.',[uw(),'','124px','124px','124px','','','',''],1);
  }else if(tab==='guide'){
   h=title('College Applications Tracker | Quick Guide')+table(['Step','What to do','Notes'],[
   ['1','Add universities','Search for your university to add it. Its links and dates come from the UniQuest database and update automatically.'],
@@ -341,7 +345,6 @@ function render(){
  }
  if(viewing)h=`<div class="banner"><span>Viewing <b>${esc(viewing.name)}</b>’s tracker (read only)</span><button data-exit>Back to admin</button></div>`+h;
  $('view').innerHTML=h;
- if(tab==='unis')document.querySelectorAll('#view .scroll').forEach(c=>c.classList.add('sheet'));
  if(viewing)document.querySelectorAll('#view input,#view select,#view textarea').forEach(x=>x.disabled=true);
  document.querySelectorAll('#view table').forEach(t=>{const hd=[...t.querySelectorAll('th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=c.colSpan>1?'':(hd[i]||'')))});
  fitTables();
@@ -349,7 +352,7 @@ function render(){
 const busy=()=>/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&$('view').contains(document.activeElement);
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
 const grow=()=>document.querySelectorAll('td textarea').forEach(fit);
-const fitTables=()=>{document.querySelectorAll('#view .scroll').forEach(c=>{c.classList.remove('stack');if(!c.classList.contains('sheet')&&c.scrollWidth>c.clientWidth+1)c.classList.add('stack')});grow()};
+const fitTables=()=>{document.querySelectorAll('#view .scroll').forEach(c=>{c.classList.remove('stack')});grow()};
 document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')fit(e.target);if(e.target.dataset.k==='color'){const p=e.target.closest('.upill');if(p)p.style.setProperty('--c',e.target.value)}});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
 addEventListener('resize',fitTables);document.fonts.ready.then(grow);document.fonts.ready.then(()=>{if(loaded&&!busy())render()});
@@ -387,6 +390,9 @@ document.addEventListener('click',e=>{
  else if(b.dataset.adel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirm delete';return}store.collection('uniquest_catalog').doc(b.dataset.adel).delete().catch(()=>flash('Could not delete.'))}
  else if(b.dataset.uview){viewUser(b.dataset.uview)}
  else if('exit' in b.dataset){exitView()}
+ else if(b.dataset.dadd){const [id,k]=b.dataset.dadd.split('|');if(!catalog[id])return;setDates(id,k,[...dla(catalog[id][k]).filter(x=>x!=='TBA'&&x!=='N/A'),''])}
+ else if(b.dataset.dtag){const [id,k,t]=b.dataset.dtag.split('|');if(!catalog[id])return;setDates(id,k,[t])}
+ else if(b.dataset.drm){const [id,k,i]=b.dataset.drm.split('|');if(!catalog[id])return;const a=[...dla(catalog[id][k])];a.splice(+i,1);setDates(id,k,a)}
  else if(b.dataset.edit){editing=b.dataset.edit}
  else if(b.dataset.del){
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirm delete';return}
@@ -524,6 +530,7 @@ auth.onAuthStateChanged(user=>{
 });
 store.collection('uniquest_catalog').onSnapshot(q=>{catalog=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));if(loaded&&!busy())render()},()=>{});
 document.addEventListener('input',e=>{if(e.target.id==='usearch')showResults()});
+document.addEventListener('change',e=>{const m=e.target.dataset.dedit;if(!m||!isAdmin)return;const [id,k,i]=m.split('|');if(!catalog[id])return;const a=[...dla(catalog[id][k])];a[+i]=e.target.value;setDates(id,k,a)});
 document.addEventListener('change',e=>{
  const {cid,ck}=e.target.dataset;if(!cid||!isAdmin)return;
  store.collection('uniquest_catalog').doc(cid).set({[ck]:e.target.value.trim()},{merge:true}).catch(()=>flash('Could not save. Only admins can edit the database.'));
