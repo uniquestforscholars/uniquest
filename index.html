@@ -206,7 +206,7 @@ dates:{name:'Important Dates',cols:[['date','Date','date'],['u','University','un
 const data={unis:{},reqs:{},dates:{},name:'',email:''};
 let catalog={},isAdmin=false,viewing=null,own=null,adminView='db',adminUsers=null;
 const CATF=['u','campus','link','opens','due','exam','sch','schLink','fee','contact'];
-const eff=d=>{const c=d.cat&&catalog[d.cat];if(!c)return d;const o={...d};CATF.forEach(f=>o[f]=c[f]||'');return o};
+const eff=d=>{const c=d.cat&&catalog[d.cat];if(!c)return d;const o={...d};CATF.forEach(f=>o[f]=c[f]||'');o.notes=c.notes||'';return o};
 const lockd=id=>{const d=data.unis[id];return !!(d&&d.cat&&catalog[d.cat])};
 const flash=t=>{$('msg').textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent=''},3500)};
 let ref=null,stop=null,loaded=false,tab='dashboard';let editing=null;
@@ -243,10 +243,9 @@ const allDates=()=>[...autoDates(),...rows('dates').filter(([id])=>!id.startsWit
 const PEN='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
 const ctl=(id,k,l,type,v)=>{
  const a=`data-id="${esc(id)}" data-k="${k}" aria-label="${l}"`;
- if(tab==='unis'&&CATF.includes(k)&&lockd(id)){
+ if(tab==='unis'&&(CATF.includes(k)||k==='notes')){
   if(k==='u'){const c=(data.unis[id]||{}).color||PAL[Math.max(rows('unis').findIndex(([i])=>i===id),0)%PAL.length];return `<span class="upill" style="--c:${esc(c)}"><input type="color" data-id="${esc(id)}" data-k="color" aria-label="University color" value="${esc(c)}"><span class="uname">${esc(v)}</span></span>`}
   return type==='url'?link(v):esc(v)}
- if(tab==='unis'&&k==='notes'){const c=(data.unis[id]||{}).cat&&catalog[data.unis[id].cat];return (c&&c.notes?`<div class="cnote">${esc(c.notes)}</div>`:'')+`<textarea ${a} rows="1">${esc(v)}</textarea>`}
  if(type==='url'&&/^https:\/\//.test(v||'')&&editing!==id+'|'+k)return `<span class="lk">${link(v)}<button type="button" class="pen" data-edit="${esc(id)}|${k}" aria-label="Edit link" title="Edit link">${PEN}</button></span>`;
  if(type==='unipill'){const r=rows('unis').findIndex(([i])=>i===id);return `<span class="upill" style="--c:${esc((data.unis[id]||{}).color||PAL[Math.max(r,0)%PAL.length])}"><input type="color" data-id="${esc(id)}" data-k="color" aria-label="University color" value="${esc((data.unis[id]||{}).color||PAL[Math.max(r,0)%PAL.length])}"><textarea ${a} rows="1">${esc(v)}</textarea></span>`}
  if(type==='uni'){const n=[...new Set(rows('unis').map(([,d])=>d.u).filter(Boolean))];if(v&&!n.includes(v))n.push(v);return `<span class="upill sel" style="--c:${uniColor(v)}"><select ${a}><option value=""></option>${n.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></span>`}
@@ -260,7 +259,7 @@ const pill=v=>v?`<span class="pill" data-v="${esc(String(v).toLowerCase().replac
 const daysPill=n=>`<span class="pill" data-v="${n<=5?'no':n<=10?'in-progress':'done'}">${n}</span>`;
 const uw=()=>{const m=Math.max(0,...rows('unis').map(([,d])=>(d.u||'').length));return Math.min(280,Math.max(150,Math.round(m*6+70)))+'px'};
 const title=t=>`<h1>${t}</h1>`;
-const findBox=()=>`<div class="find"><label for="usearch">Find a university</label><input id="usearch" type="search" placeholder="Search the UniQuest database or type a university name" autocomplete="off"><div id="ures"></div><p class="sub">Universities from the database show their links and dates automatically, and update if the dates change.</p></div>`;
+const findBox=()=>`<div class="find"><label for="usearch">Find a university</label><input id="usearch" type="search" placeholder="Search for a university" autocomplete="off"><div id="ures"></div><p class="sub">Links and dates come from the UniQuest database and update automatically if they change.</p></div>`;
 function showResults(){
  const inp=$('usearch'),box=$('ures');if(!inp||!box)return;
  const raw=inp.value.trim(),q=raw.toLowerCase();
@@ -269,8 +268,7 @@ function showResults(){
  const hits=Object.entries(catalog).filter(([,c])=>c.u&&(c.u+' '+(c.campus||'')).toLowerCase().includes(q)).sort((a,b)=>a[1].u.localeCompare(b[1].u)).slice(0,8);
  const exact=Object.values(catalog).some(c=>(c.u||'').toLowerCase()===q);
  box.innerHTML=hits.map(([id,c])=>`<button type="button" data-pick="${esc(id)}" ${have.has(id)?'disabled':''}><b>${esc(c.u)}</b><span>${esc([c.campus,c.due?'Deadline '+c.due:''].filter(Boolean).join(' | '))}</span>${have.has(id)?'<i>Added</i>':''}</button>`).join('')
-  +(exact?'':`<button type="button" class="man" data-manual="${esc(raw)}">Add “${esc(raw)}” manually</button>`)
-  +(!hits.length&&!Object.keys(catalog).length?'<p class="sub">The database has no universities yet.</p>':'');
+  +(hits.length?'':'<p class="sub">No match in the database. Ask an admin to add this university.</p>');
 }
 const CAT=[['u','University'],['campus','Campus / Location'],['link','Official Application Link'],['opens','Application Opens','date'],['due','Application Deadline','date'],['exam','Entrance Exam Date','date'],['sch','Scholarship Deadline','date'],['schLink','Scholarship Link'],['fee','Application Fee'],['contact','Contact / Office'],['notes','Notes (shown to users)']];
 const acell=(id,k,l,type,v)=>{const a=`data-cid="${esc(id)}" data-ck="${k}" aria-label="${l}"`;return type==='date'?`<input ${a} type="date" value="${esc(v)}">`:`<textarea ${a} rows="1">${esc(v)}</textarea>`};
@@ -315,10 +313,10 @@ function render(){
   +'<h2 class="red">Urgent Deadlines</h2>'
   +table(['Date','University','Deadline / Event','Category','Status','Days Left','Notes'],soon.map(d=>tr([esc(d.date),upill(d.u),esc(d.event),pill(d.cat),pill(d.status),daysPill(left(d.date)),esc(d.notes)])).join(''),'No urgent deadlines. Add dates in the Important Dates tab.',['100px',uw(),'','138px','124px','70px',''],1)
   +'<h2>Application Deadlines</h2>'
-  +table(['University','Campus','Application Deadline','Entrance Exam','Scholarship Deadline','Application Link','Scholarship Link','Contact','Notes'],rows('unis').map(([,d])=>tr([upill(d.u),esc(d.campus),esc(d.due),esc(d.exam),esc(d.sch),link(d.link),link(d.schLink),esc(d.contact),esc(d.notes)])).join(''),'Search for a university above, or add one in the Universities tab.',[uw(),'','124px','124px','124px','','','',''],1);
+  +table(['University','Campus','Application Deadline','Entrance Exam','Scholarship Deadline','Application Link','Scholarship Link','Contact','Notes'],rows('unis').map(([,d])=>tr([upill(d.u),esc(d.campus),esc(d.due),esc(d.exam),esc(d.sch),link(d.link),link(d.schLink),esc(d.contact),esc(d.notes)])).join(''),'Search for a university above to add it.',[uw(),'','124px','124px','124px','','','',''],1);
  }else if(tab==='guide'){
   h=title('College Applications Tracker | Quick Guide')+table(['Step','What to do','Notes'],[
-  ['1','Add universities','Search for a university to add it with its official links and dates, or add one manually.'],
+  ['1','Add universities','Search for your university to add it. Its links and dates come from the UniQuest database and update automatically.'],
   ['2','Add requirements','Create one row for every requirement for every university.'],
   ['3','Check important dates','Deadlines, exam dates and requirement due dates appear here automatically. Set their category, status and notes, and add other events such as interviews, results and enrollment.'],
   ['4','Update statuses','Use the dropdowns: Not started, In progress, Submitted, Completed or Not applicable.'],
@@ -329,7 +327,7 @@ function render(){
   const t=T[tab],all=tab==='dates'?allDates().map(d=>[d.id,d]):rows(tab);
   const hide=tab in DONE&&!show[tab],list=hide?all.filter(([,d])=>!DONE[tab].includes(d.status)):all;
   const sw=tab in DONE?`<label class="sw">Show completed<input type="checkbox" role="switch" data-show="${tab}" ${show[tab]?'checked':''}></label>`:'';
-  h=`<div class="bar">${title(t.name)}${sw}</div>`+(tab==='unis'?findBox():'')+table([...t.cols.map(c=>c[1]),''],list.map(([id,d])=>tr([...t.cols.map(([k,l,type])=>ctl(id,k,l,type,d[k])),d.auto?`<span class="sub">${d.src}</span>`:`<button data-del="${esc(id)}">Delete</button>`])).join(''),all.length&&!list.length?'Everything here is completed or cancelled. Turn on “Show completed” to see it.':'No entries yet. Press “Add” to start.',[...t.cols.map(c=>c[2]==='date'?'128px':c[2]==='url'?'172px':(c[2]==='uni'||c[2]==='unipill')?uw():Array.isArray(c[2])?(c[2].length<3?'88px':'142px'):''),'100px'])+'<button class="add" data-add>Add</button>';
+  h=`<div class="bar">${title(t.name)}${sw}</div>`+(tab==='unis'?findBox():'')+table([...t.cols.map(c=>c[1]),''],list.map(([id,d])=>tr([...t.cols.map(([k,l,type])=>ctl(id,k,l,type,d[k])),d.auto?`<span class="sub">${d.src}</span>`:`<button data-del="${esc(id)}">Delete</button>`])).join(''),all.length&&!list.length?'Everything here is completed or cancelled. Turn on “Show completed” to see it.':(tab==='unis'?'No universities yet. Search for one above to add it.':'No entries yet. Press “Add” to start.'),[...t.cols.map(c=>c[2]==='date'?'128px':c[2]==='url'?'172px':(c[2]==='uni'||c[2]==='unipill')?uw():Array.isArray(c[2])?(c[2].length<3?'88px':'142px'):''),'100px'])+(tab==='unis'?'':'<button class="add" data-add>Add</button>');
  }
  if(viewing)h=`<div class="banner"><span>Viewing <b>${esc(viewing.name)}</b>’s tracker (read only)</span><button data-exit>Back to admin</button></div>`+h;
  $('view').innerHTML=h;
