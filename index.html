@@ -162,6 +162,17 @@ button.pen svg{width:14px;height:14px}
 td .upill.sel{padding:0}
 td .upill.sel select{padding:6px 28px 6px 14px;border-radius:999px;outline:none;background-color:transparent}
 .upill.sel:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--blue)) 35%,transparent)}
+.find{margin:0 0 18px}.find label{display:block;font-weight:600;color:var(--head);margin-bottom:6px}
+.find input{width:100%;max-width:520px;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+#ures{display:grid;gap:6px;max-width:520px;margin-top:8px}
+#ures button{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:400}
+#ures button b{color:var(--head)}#ures button span{color:var(--muted);font-size:12px}#ures button i{margin-left:auto;font-size:12px;color:var(--muted)}
+#ures button:disabled{opacity:.6;cursor:default}#ures .man{border-style:dashed}
+.cnote{font-size:12px;color:var(--muted);margin-bottom:4px;overflow-wrap:anywhere}.uname{font-weight:600}
+.seg{display:flex;gap:6px}.seg button{background:var(--line);color:var(--head)}.seg button[aria-pressed=true]{background:var(--blue);color:var(--on,#fff)}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--blue) 14%,var(--surface));border:1px solid var(--blue);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.viewing .find,.viewing [data-add],.viewing [data-del],.viewing .pen{display:none!important}
+.viewing #view input,.viewing #view select,.viewing #view textarea{pointer-events:none}
 </style>
 </head>
 <body>
@@ -189,14 +200,19 @@ td .upill.sel select{padding:6px 28px 6px 14px;border-radius:999px;outline:none;
 const DONE={reqs:['Completed','Submitted','Not applicable'],dates:['Done','Cancelled']};
 const S=['Not started','In progress','Submitted','Completed','Not applicable'];
 const T={
-unis:{name:'University Directory',cols:[['u','University','unipill'],['campus','Campus / Location'],['link','Official Application Link','url'],['opens','Application Opens','date'],['due','Application Deadline','date'],['exam','Entrance Exam Date','date'],['sch','Scholarship Deadline','date'],['fee','Application Fee'],['contact','Contact / Office'],['notes','Notes']]},
-reqs:{name:'Requirements Tracker',cols:[['s','Student Name'],['u','University','uni'],['req','Requirement'],['due','Due Date','date'],['status','Status',S],['sent','Date Submitted','date'],['link','File / Folder Link','url'],['ok','Verified?',['Yes','No']],['notes','Notes']]},
-dates:{name:'Important Dates',cols:[['date','Date','date'],['s','Student Name'],['u','University','uni'],['event','Event / Milestone'],['cat','Category',['Application','Entrance Exam','Scholarship','Interview','Results','Enrollment','Other']],['status','Status',['Upcoming','Done','Rescheduled','Cancelled']],['notes','Notes / Link']]}};
-const data={unis:{},reqs:{},dates:{},name:''};
+unis:{name:'University Directory',cols:[['u','University','unipill'],['campus','Campus / Location'],['link','Official Application Link','url'],['opens','Application Opens','date'],['due','Application Deadline','date'],['exam','Entrance Exam Date','date'],['sch','Scholarship Deadline','date'],['schLink','Scholarship Link','url'],['fee','Application Fee'],['contact','Contact / Office'],['notes','Notes']]},
+reqs:{name:'Requirements Tracker',cols:[['u','University','uni'],['req','Requirement'],['due','Due Date','date'],['status','Status',S],['sent','Date Submitted','date'],['link','File / Folder Link','url'],['ok','Verified?',['Yes','No']],['notes','Notes']]},
+dates:{name:'Important Dates',cols:[['date','Date','date'],['u','University','uni'],['event','Event / Milestone'],['cat','Category',['Application','Entrance Exam','Scholarship','Interview','Results','Enrollment','Other']],['status','Status',['Upcoming','Done','Rescheduled','Cancelled']],['notes','Notes / Link']]}};
+const data={unis:{},reqs:{},dates:{},name:'',email:''};
+let catalog={},isAdmin=false,viewing=null,own=null,adminView='db',adminUsers=null;
+const CATF=['u','campus','link','opens','due','exam','sch','schLink','fee','contact'];
+const eff=d=>{const c=d.cat&&catalog[d.cat];if(!c)return d;const o={...d};CATF.forEach(f=>o[f]=c[f]||'');return o};
+const lockd=id=>{const d=data.unis[id];return !!(d&&d.cat&&catalog[d.cat])};
+const flash=t=>{$('msg').textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent=''},3500)};
 let ref=null,stop=null,loaded=false,tab='dashboard';let editing=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const rows=k=>Object.entries(data[k]).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
+const rows=k=>{const r=Object.entries(data[k]).sort((a,b)=>(a[1].at||0)-(b[1].at||0));return k==='unis'?r.map(([id,d])=>[id,eff(d)]):r};
 const left=d=>{const n=new Date();n.setHours(0,0,0,0);return Math.round((new Date(d+'T00:00')-n)/864e5)};
 const NAMES={'drive.google.com':'Google Drive','docs.google.com':'Google Docs','sheets.google.com':'Google Sheets','forms.gle':'Google Forms'};
 const link=v=>{
@@ -227,6 +243,10 @@ const allDates=()=>[...autoDates(),...rows('dates').filter(([id])=>!id.startsWit
 const PEN='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
 const ctl=(id,k,l,type,v)=>{
  const a=`data-id="${esc(id)}" data-k="${k}" aria-label="${l}"`;
+ if(tab==='unis'&&CATF.includes(k)&&lockd(id)){
+  if(k==='u'){const c=(data.unis[id]||{}).color||PAL[Math.max(rows('unis').findIndex(([i])=>i===id),0)%PAL.length];return `<span class="upill" style="--c:${esc(c)}"><input type="color" data-id="${esc(id)}" data-k="color" aria-label="University color" value="${esc(c)}"><span class="uname">${esc(v)}</span></span>`}
+  return type==='url'?link(v):esc(v)}
+ if(tab==='unis'&&k==='notes'){const c=(data.unis[id]||{}).cat&&catalog[data.unis[id].cat];return (c&&c.notes?`<div class="cnote">${esc(c.notes)}</div>`:'')+`<textarea ${a} rows="1">${esc(v)}</textarea>`}
  if(type==='url'&&/^https:\/\//.test(v||'')&&editing!==id+'|'+k)return `<span class="lk">${link(v)}<button type="button" class="pen" data-edit="${esc(id)}|${k}" aria-label="Edit link" title="Edit link">${PEN}</button></span>`;
  if(type==='unipill'){const r=rows('unis').findIndex(([i])=>i===id);return `<span class="upill" style="--c:${esc((data.unis[id]||{}).color||PAL[Math.max(r,0)%PAL.length])}"><input type="color" data-id="${esc(id)}" data-k="color" aria-label="University color" value="${esc((data.unis[id]||{}).color||PAL[Math.max(r,0)%PAL.length])}"><textarea ${a} rows="1">${esc(v)}</textarea></span>`}
  if(type==='uni'){const n=[...new Set(rows('unis').map(([,d])=>d.u).filter(Boolean))];if(v&&!n.includes(v))n.push(v);return `<span class="upill sel" style="--c:${uniColor(v)}"><select ${a}><option value=""></option>${n.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></span>`}
@@ -240,35 +260,80 @@ const pill=v=>v?`<span class="pill" data-v="${esc(String(v).toLowerCase().replac
 const daysPill=n=>`<span class="pill" data-v="${n<=5?'no':n<=10?'in-progress':'done'}">${n}</span>`;
 const uw=()=>{const m=Math.max(0,...rows('unis').map(([,d])=>(d.u||'').length));return Math.min(280,Math.max(150,Math.round(m*6+70)))+'px'};
 const title=t=>`<h1>${t}</h1>`;
+const findBox=()=>`<div class="find"><label for="usearch">Find a university</label><input id="usearch" type="search" placeholder="Search the UniQuest database or type a university name" autocomplete="off"><div id="ures"></div><p class="sub">Universities from the database show their links and dates automatically, and update if the dates change.</p></div>`;
+function showResults(){
+ const inp=$('usearch'),box=$('ures');if(!inp||!box)return;
+ const raw=inp.value.trim(),q=raw.toLowerCase();
+ if(!q){box.innerHTML='';return}
+ const have=new Set(Object.values(data.unis).map(d=>d.cat).filter(Boolean));
+ const hits=Object.entries(catalog).filter(([,c])=>c.u&&(c.u+' '+(c.campus||'')).toLowerCase().includes(q)).sort((a,b)=>a[1].u.localeCompare(b[1].u)).slice(0,8);
+ const exact=Object.values(catalog).some(c=>(c.u||'').toLowerCase()===q);
+ box.innerHTML=hits.map(([id,c])=>`<button type="button" data-pick="${esc(id)}" ${have.has(id)?'disabled':''}><b>${esc(c.u)}</b><span>${esc([c.campus,c.due?'Deadline '+c.due:''].filter(Boolean).join(' | '))}</span>${have.has(id)?'<i>Added</i>':''}</button>`).join('')
+  +(exact?'':`<button type="button" class="man" data-manual="${esc(raw)}">Add “${esc(raw)}” manually</button>`)
+  +(!hits.length&&!Object.keys(catalog).length?'<p class="sub">The database has no universities yet.</p>':'');
+}
+const CAT=[['u','University'],['campus','Campus / Location'],['link','Official Application Link'],['opens','Application Opens','date'],['due','Application Deadline','date'],['exam','Entrance Exam Date','date'],['sch','Scholarship Deadline','date'],['schLink','Scholarship Link'],['fee','Application Fee'],['contact','Contact / Office'],['notes','Notes (shown to users)']];
+const acell=(id,k,l,type,v)=>{const a=`data-cid="${esc(id)}" data-ck="${k}" aria-label="${l}"`;return type==='date'?`<input ${a} type="date" value="${esc(v)}">`:`<textarea ${a} rows="1">${esc(v)}</textarea>`};
+const OPEN=r=>!['Completed','Submitted','Not applicable'].includes(r.status);
+function adminHTML(){
+ const sub=`<div class="bar">${title('Admin')}<div class="seg"><button data-av="db" aria-pressed="${adminView==='db'}">University Database</button><button data-av="users" aria-pressed="${adminView==='users'}">Users</button></div></div>`;
+ if(adminView==='users'){
+  if(!adminUsers)return sub+'<p class="sub">Loading users…</p>';
+  const lab=u=>(u.d.name||u.d.email||'').toLowerCase();
+  const body=[...adminUsers].sort((a,b)=>lab(a).localeCompare(lab(b))).map(u=>tr([esc(u.d.name||'(no name)'),esc(u.d.email||''),Object.keys(u.d.unis||{}).length,Object.values(u.d.reqs||{}).filter(OPEN).length,`<button data-uview="${esc(u.id)}">View tracker</button>`])).join('');
+  return sub+'<p class="sub">You can view each tracker, but not change it.</p>'+table(['Name','Email','Universities','Outstanding Requirements',''],body,'No users yet.')+'<button class="add" data-arefresh>Refresh</button>';
+ }
+ const list=Object.entries(catalog).sort((a,b)=>(a[1].u||'').localeCompare(b[1].u||''));
+ return sub+'<p class="sub">Changes here update every user who selected the university.</p>'
+  +table([...CAT.map(c=>c[1]),''],list.map(([id,c])=>tr([...CAT.map(([k,l,type])=>acell(id,k,l,type,c[k])),`<button data-adel="${esc(id)}">Delete</button>`])).join(''),'No universities yet. Press “Add” to start.')
+  +'<button class="add" data-aadd>Add</button>';
+}
+function loadUsers(){
+ store.collection('uniquest_users').get().then(q=>{adminUsers=q.docs.map(d=>({id:d.id,d:d.data()}));if(tab==='admin'&&!viewing)render()}).catch(()=>{adminUsers=[];flash('Could not load users. Check the Firestore rules.');if(tab==='admin')render()});
+}
+function viewUser(id){
+ const u=(adminUsers||[]).find(x=>x.id===id);if(!u)return;
+ own=JSON.parse(JSON.stringify(data));clear();Object.assign(data,u.d);
+ viewing={id,name:u.d.name||u.d.email||'this user'};document.body.classList.add('viewing');tab='dashboard';showMe();
+}
+function exitView(){
+ viewing=null;clear();Object.assign(data,own||{});own=null;document.body.classList.remove('viewing');tab='admin';showMe();
+}
+
 function render(){
  const names={dashboard:'Dashboard',unis:'Universities',reqs:'Requirements',dates:'Important Dates',guide:'Quick Guide'};
+ if(isAdmin&&!viewing)names.admin='Admin';
+ if(tab==='admin'&&!names.admin)tab='dashboard';
  $('nav').innerHTML=Object.entries(names).map(([k,v])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${v}</button>`).join('');
  let h='';
  if(tab==='dashboard'){
   const r=rows('reqs').map(x=>x[1]);
   const soon=allDates().filter(d=>d.date&&left(d.date)>=0&&left(d.date)<=14&&!['Done','Cancelled','Completed','Submitted','Not applicable'].includes(d.status)).sort((a,b)=>a.date.localeCompare(b.date));
   const st=[['Total Universities',rows('unis').filter(x=>x[1].u).length],['Completed Requirements',r.filter(x=>['Completed','Submitted'].includes(x.status)).length],['Outstanding Requirements',r.filter(x=>!['Completed','Submitted','Not applicable'].includes(x.status)).length],['Upcoming Dates (14 Days)',soon.length]];
-  h=title('College Applications | Dashboard')
+  h=title('College Applications | Dashboard')+findBox()
   +`<div class="stats">${st.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`
   +'<h2 class="red">Urgent Deadlines</h2>'
-  +table(['Date','Student','University','Deadline / Event','Category','Status','Days Left','Notes'],soon.map(d=>tr([esc(d.date),esc(d.s),upill(d.u),esc(d.event),pill(d.cat),pill(d.status),daysPill(left(d.date)),esc(d.notes)])).join(''),'No urgent deadlines. Add dates in the Important Dates tab.',['100px','',uw(),'','138px','124px','70px',''],1)
+  +table(['Date','University','Deadline / Event','Category','Status','Days Left','Notes'],soon.map(d=>tr([esc(d.date),upill(d.u),esc(d.event),pill(d.cat),pill(d.status),daysPill(left(d.date)),esc(d.notes)])).join(''),'No urgent deadlines. Add dates in the Important Dates tab.',['100px',uw(),'','138px','124px','70px',''],1)
   +'<h2>Application Deadlines</h2>'
-  +table(['University','Campus','Application Deadline','Entrance Exam','Scholarship Deadline','Application Link','Contact','Notes'],rows('unis').map(([,d])=>tr([upill(d.u),esc(d.campus),esc(d.due),esc(d.exam),esc(d.sch),link(d.link),esc(d.contact),esc(d.notes)])).join(''),'Add universities in the Universities tab.',[uw(),'','124px','124px','124px','','',''],1);
+  +table(['University','Campus','Application Deadline','Entrance Exam','Scholarship Deadline','Application Link','Scholarship Link','Contact','Notes'],rows('unis').map(([,d])=>tr([upill(d.u),esc(d.campus),esc(d.due),esc(d.exam),esc(d.sch),link(d.link),link(d.schLink),esc(d.contact),esc(d.notes)])).join(''),'Search for a university above, or add one in the Universities tab.',[uw(),'','124px','124px','124px','','','',''],1);
  }else if(tab==='guide'){
   h=title('College Applications Tracker | Quick Guide')+table(['Step','What to do','Notes'],[
-  ['1','Add universities','Enter one university per row. Include the official application link and key dates.'],
-  ['2','Add requirements','Create one row for every requirement for every student and university combination.'],
+  ['1','Add universities','Search for a university to add it with its official links and dates, or add one manually.'],
+  ['2','Add requirements','Create one row for every requirement for every university.'],
   ['3','Check important dates','Deadlines, exam dates and requirement due dates appear here automatically. Set their category, status and notes, and add other events such as interviews, results and enrollment.'],
   ['4','Update statuses','Use the dropdowns: Not started, In progress, Submitted, Completed or Not applicable.'],
   ['5','Check Dashboard','Urgent deadlines show items within the next 14 days. Update dates regularly.'],
   ['Important','Privacy','Do not store passwords, government ID numbers or other sensitive information in this tracker.']].map(tr).join(''),'',['90px','220px','']);
+ }else if(tab==='admin'){h=adminHTML()
  }else{
   const t=T[tab],all=tab==='dates'?allDates().map(d=>[d.id,d]):rows(tab);
   const hide=tab in DONE&&!show[tab],list=hide?all.filter(([,d])=>!DONE[tab].includes(d.status)):all;
   const sw=tab in DONE?`<label class="sw">Show completed<input type="checkbox" role="switch" data-show="${tab}" ${show[tab]?'checked':''}></label>`:'';
-  h=`<div class="bar">${title(t.name)}${sw}</div>`+table([...t.cols.map(c=>c[1]),''],list.map(([id,d])=>tr([...t.cols.map(([k,l,type])=>ctl(id,k,l,type,d[k])),d.auto?`<span class="sub">${d.src}</span>`:`<button data-del="${esc(id)}">Delete</button>`])).join(''),all.length&&!list.length?'Everything here is completed or cancelled. Turn on “Show completed” to see it.':'No entries yet. Press “Add” to start.',[...t.cols.map(c=>c[2]==='date'?'128px':c[2]==='url'?'172px':(c[2]==='uni'||c[2]==='unipill')?uw():Array.isArray(c[2])?(c[2].length<3?'88px':'142px'):''),'100px'])+'<button class="add" data-add>Add</button>';
+  h=`<div class="bar">${title(t.name)}${sw}</div>`+(tab==='unis'?findBox():'')+table([...t.cols.map(c=>c[1]),''],list.map(([id,d])=>tr([...t.cols.map(([k,l,type])=>ctl(id,k,l,type,d[k])),d.auto?`<span class="sub">${d.src}</span>`:`<button data-del="${esc(id)}">Delete</button>`])).join(''),all.length&&!list.length?'Everything here is completed or cancelled. Turn on “Show completed” to see it.':'No entries yet. Press “Add” to start.',[...t.cols.map(c=>c[2]==='date'?'128px':c[2]==='url'?'172px':(c[2]==='uni'||c[2]==='unipill')?uw():Array.isArray(c[2])?(c[2].length<3?'88px':'142px'):''),'100px'])+'<button class="add" data-add>Add</button>';
  }
+ if(viewing)h=`<div class="banner"><span>Viewing <b>${esc(viewing.name)}</b>’s tracker (read only)</span><button data-exit>Back to admin</button></div>`+h;
  $('view').innerHTML=h;
+ if(viewing)document.querySelectorAll('#view input,#view select,#view textarea').forEach(x=>x.disabled=true);
  document.querySelectorAll('#view table').forEach(t=>{const hd=[...t.querySelectorAll('th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=c.colSpan>1?'':(hd[i]||'')))});
  fitTables();
 }
@@ -294,7 +359,8 @@ $('presets').onclick=e=>{const b=e.target.closest('button');if(b){setColor(b.dat
 $('mode').onclick=()=>{const m=root.dataset.theme==='dark'?'light':'dark';setMode(m);pref('uq-mode',m)};
 document.addEventListener('click',e=>{if(!$('theme').contains(e.target))$('theme').open=false});
 function save(){
- if(!loaded)return;
+ if(!loaded||viewing)return;
+ if(auth.currentUser)data.email=auth.currentUser.email||'';
  if(!auth.currentUser){try{localStorage.setItem('uq-guest',JSON.stringify(data));$('msg').textContent=''}catch(e){$('msg').textContent='This browser could not save your entries.'}return}
  ref.set(data).then(()=>{$('msg').textContent=''}).catch(()=>{$('msg').textContent='That change was not saved. Check the Firestore rule.'})}
 document.addEventListener('click',e=>{
@@ -302,6 +368,16 @@ document.addEventListener('click',e=>{
  const k=tab;
  if(b.dataset.tab){tab=b.dataset.tab}
  else if('add' in b.dataset){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),row={at:Date.now()};if(k==='unis')row.color=PAL[Object.keys(data.unis).length%PAL.length];data[k][id]=row;save()}
+ else if(b.dataset.pick||b.dataset.manual){
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),row={at:Date.now(),color:PAL[Object.keys(data.unis).length%PAL.length]};
+  if(b.dataset.pick){const c=catalog[b.dataset.pick];if(!c)return;row.cat=b.dataset.pick;CATF.forEach(f=>row[f]=c[f]||'')}else row.u=b.dataset.manual;
+  data.unis[id]=row;save();flash('Added '+(row.u||'university')+'.')}
+ else if(b.dataset.av){adminView=b.dataset.av;if(adminView==='users'&&!adminUsers)loadUsers()}
+ else if('arefresh' in b.dataset){adminUsers=null;loadUsers()}
+ else if('aadd' in b.dataset){store.collection('uniquest_catalog').add({u:'',at:Date.now()}).catch(()=>flash('Could not add. Only admins can edit the database.'))}
+ else if(b.dataset.adel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirm delete';return}store.collection('uniquest_catalog').doc(b.dataset.adel).delete().catch(()=>flash('Could not delete.'))}
+ else if(b.dataset.uview){viewUser(b.dataset.uview)}
+ else if('exit' in b.dataset){exitView()}
  else if(b.dataset.edit){editing=b.dataset.edit}
  else if(b.dataset.del){
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirm delete';return}
@@ -331,9 +407,9 @@ firebase.initializeApp({
     appId: "1:506797220418:web:1f422a239f171b159943db"
 });
 const auth=firebase.auth(),store=firebase.firestore();
-const clear=()=>{for(const k in data)data[k]=k==='name'?'':{}};
+const clear=()=>{for(const k in data)data[k]=(k==='name'||k==='email')?'':{}};
 function showMe(){
- const on=!!auth.currentUser&&loaded&&!naming;
+ const on=!!auth.currentUser&&loaded&&!naming&&!viewing;
  $('me').hidden=!on;
  const w=$('who');w.textContent=data.name||'Add your name';w.classList.toggle('empty',!data.name);
 }
@@ -420,19 +496,28 @@ $('out').onclick=()=>{
 };
 auth.onAuthStateChanged(user=>{
  if(stop)stop();
- stop=null;loaded=false;clear();tab='dashboard';$('view').innerHTML='';
+ stop=null;loaded=false;clear();tab='dashboard';isAdmin=false;viewing=null;own=null;adminUsers=null;adminView='db';document.body.classList.remove('viewing');$('view').innerHTML='';
  $('gate').reset();step('welcome');$('out').textContent='Sign out';$('gate').hidden=!!user;$('out').hidden=!user;$('app').hidden=true;
  $('msg').textContent='';
  $('me').hidden=true;editMe(false);
  if(!user){newAcct=false;return}
  ref=store.collection('uniquest_users').doc(user.uid);
+ store.collection('admins').doc(user.uid).get().then(d=>{isAdmin=d.exists;if(loaded&&!busy())render()}).catch(()=>{});
  stop=ref.onSnapshot({includeMetadataChanges:true},snap=>{
   if(!loaded&&snap.metadata.fromCache)return;
+  if(viewing){own=snap.data()||{};return}
   clear();Object.assign(data,snap.data()||{});
   if(!loaded){loaded=true;$('msg').textContent='';if(newAcct&&!data.name)askName();else $('app').hidden=false}
   if(!naming)showMe();
+  if(!naming&&data.email!==(user.email||'')){data.email=user.email||'';save()}
   if(!busy())render();
  },()=>{$('msg').textContent='Could not load your entries. Check the Firestore rule.'});
+});
+store.collection('uniquest_catalog').onSnapshot(q=>{catalog=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));if(loaded&&!busy())render()},()=>{});
+document.addEventListener('input',e=>{if(e.target.id==='usearch')showResults()});
+document.addEventListener('change',e=>{
+ const {cid,ck}=e.target.dataset;if(!cid||!isAdmin)return;
+ store.collection('uniquest_catalog').doc(cid).set({[ck]:e.target.value.trim()},{merge:true}).catch(()=>flash('Could not save. Only admins can edit the database.'));
 });
 </script>
 </body>
