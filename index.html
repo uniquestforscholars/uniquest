@@ -314,7 +314,10 @@ function exitView(){
  viewing=null;clear();Object.assign(data,own||{});own=null;document.body.classList.remove('viewing');tab='admin';showMe();
 }
 
+let lastKey='';
 function render(){
+ const key=tab+'|'+adminView+'|'+(viewing?viewing.id:''),same=key===lastKey;lastKey=key;
+ const sx=[...document.querySelectorAll('#view .scroll')].map(c=>c.scrollLeft),sy=window.scrollY;
  const names={dashboard:'Dashboard',unis:'Universities',reqs:'Requirements',dates:'Important Dates',guide:'Quick Guide'};
  if(isAdmin&&!viewing)names.admin='Admin';
  if(tab==='admin'&&!names.admin)tab='dashboard';
@@ -350,6 +353,7 @@ function render(){
  if(viewing)document.querySelectorAll('#view input,#view select,#view textarea').forEach(x=>x.disabled=true);
  document.querySelectorAll('#view table').forEach(t=>{const hd=[...t.querySelectorAll('th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=c.colSpan>1?'':(hd[i]||'')))});
  fitTables();
+ if(same){document.querySelectorAll('#view .scroll').forEach((c,i)=>{if(sx[i])c.scrollLeft=sx[i]});window.scrollTo(window.scrollX,sy)}
 }
 const busy=()=>/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&$('view').contains(document.activeElement);
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
