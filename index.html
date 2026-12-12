@@ -18,7 +18,7 @@ nav{display:flex;gap:6px;overflow-x:auto;border-bottom:2px solid var(--head);mar
 button{font:600 13px Poppins,sans-serif;cursor:pointer;border:0;border-radius:8px;padding:9px 14px;background:var(--blue);color:#fff;white-space:nowrap}
 nav button{background:var(--line);color:var(--muted);border-radius:10px 10px 0 0;padding:10px 18px}
 nav button[aria-current=page]{background:var(--blue);color:#fff}
-button[data-del]{background:transparent;color:var(--danger);border:1px solid var(--danger);padding:4px 8px;font-size:12px}
+button[data-del],button[data-hide]{background:transparent;color:var(--danger);border:1px solid var(--danger);padding:4px 8px;font-size:12px}
 h1{margin:0;font-size:18px;color:var(--head)}#view h1{margin-bottom:14px}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}#view .bar h1{margin:0}
 .sw{display:flex;align-items:center;gap:12px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none}
 .sw input{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:44px;height:26px;margin:0;border:0;border-radius:999px;background:var(--line);cursor:pointer;transition:background .15s}
@@ -45,7 +45,7 @@ button.ghost{background:transparent;color:var(--head);border:1px solid var(--hea
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--head:color-mix(in srgb,var(--blue) 45%,#fff);--bg:color-mix(in srgb,var(--blue) 6%,#13151f);--line:color-mix(in srgb,var(--blue) 25%,#252a40)}}
 :root[data-theme=dark]{--head:color-mix(in srgb,var(--blue) 45%,#fff);--bg:color-mix(in srgb,var(--blue) 6%,#13151f);--line:color-mix(in srgb,var(--blue) 25%,#252a40)}
 button,nav button[aria-current=page]{color:var(--on,#fff)}
-button.ghost{color:var(--head)}button[data-del]{color:var(--danger)}nav button{color:var(--muted)}
+button.ghost{color:var(--head)}button[data-del],button[data-hide]{color:var(--danger)}nav button{color:var(--muted)}
 header{flex-wrap:wrap}.tools{margin-left:auto;display:flex;align-items:center;gap:8px}#out{margin-left:0}
 #color{width:40px;height:36px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
 td{vertical-align:top;overflow-wrap:anywhere}
@@ -60,7 +60,7 @@ button.text{background:none;color:var(--head);text-decoration:underline;font-wei
 .chip{display:inline-flex;align-items:center;gap:8px;max-width:160px;margin-top:6px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--head);text-decoration:none;font-size:13px}
 .chip img{width:20px;height:20px;border-radius:4px;flex:none}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 table{table-layout:fixed}td input[type=date]{font-size:12px}
-.chip{max-width:100%}button[data-del]{white-space:normal;padding:4px 6px}
+.chip{max-width:100%}button[data-del],button[data-hide]{white-space:normal;padding:4px 6px}
 .scroll.stack{background:none;border:0;padding:0;overflow:visible;box-shadow:none}
 .stack table,.stack thead,.stack tbody,.stack tr,.stack td{display:block;width:auto}.stack table{table-layout:auto;min-width:0!important}.stack thead{display:none}
 .stack tr{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 10px}
@@ -170,13 +170,15 @@ td .upill.sel select{padding:6px 28px 6px 14px;border-radius:999px;outline:none;
 .cnote{font-size:12px;color:var(--muted);margin-bottom:4px;overflow-wrap:anywhere}.uname{font-weight:600}
 .seg{display:flex;gap:6px}.seg button{background:var(--line);color:var(--head)}.seg button[aria-pressed=true]{background:var(--blue);color:var(--on,#fff)}
 .banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--blue) 14%,var(--surface));border:1px solid var(--blue);border-radius:10px;padding:10px 14px;margin-bottom:14px}
-.viewing .find,.viewing [data-add],.viewing [data-del],.viewing .pen{display:none!important}
+.viewing .find,.viewing [data-add],.viewing [data-del],.viewing [data-hide],.viewing [data-restore],.viewing .pen{display:none!important}
 .viewing #view input,.viewing #view select,.viewing #view textarea{pointer-events:none}
 .dts{display:grid;gap:6px}.dt{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.dt input[type=date]{flex:1 1 130px;min-width:0}.dt .dtn{flex:1 1 110px;min-width:0}.dtl{color:var(--muted)}
 .dt b{flex:1;padding:4px 8px;border:1px solid var(--line);border-radius:6px;font-weight:600}
 .dact{display:flex;gap:4px;flex-wrap:wrap}.dact button{padding:3px 9px;font-size:11.5px;background:var(--line);color:var(--head)}
 .dt button{background:transparent;color:var(--danger);padding:2px 7px;font-size:15px}
 .bar-r{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.bar-r .add,.add.top{margin:0}.add.top{margin-bottom:12px}
+.gone{display:grid;gap:8px;margin-bottom:14px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.gone div{display:flex;align-items:center;justify-content:space-between;gap:10px}.gone span{min-width:0;overflow-wrap:anywhere}.gone>button{justify-self:start}
 </style>
 </head>
 <body>
@@ -242,7 +244,7 @@ const tr=a=>`<tr>${a.map(c=>`<td>${c}</td>`).join('')}</tr>`;
 const FIN={Completed:'Done',Submitted:'Done','Not applicable':'Cancelled'};
 function autoDates(){
  const o=[];
- const add=(id,date,u,s,event,cat,st,src)=>{if(!date)return;const v=data.dates[id]||{};o.push({id,auto:1,src,srcS:!!s,date:v.date||date,u:v.u||u,s:v.s||s||'',event:v.event||event,cat:v.cat||cat,status:v.status||st||'Upcoming',notes:v.notes||''})};
+ const add=(id,date,u,s,event,cat,st,src)=>{if(!date)return;const v=data.dates[id]||{},key=s?date:date+'|'+event;o.push({id,auto:1,src,key,gone:v.gone===key,srcS:!!s,date:v.date||date,u:v.u||u,s:v.s||s||'',event:v.event||event,cat:v.cat||cat,status:v.status||st||'Upcoming',notes:v.notes||''})};
  const addM=(id,v,u,s,event,cat,st,src)=>{const a=dls(v).filter(o=>ISO(o.v));a.forEach((o,i)=>add(i?id+'_'+i:id,o.v,u,s,o.t?event+' ('+o.t+')':a.length>1?event+' ('+(i+1)+' of '+a.length+')':event,cat,st,src))};
  rows('unis').forEach(([id,d])=>{const u=d.u||'';
   addM('a_u'+id+'_due',d.due,u,'','Application Deadline','Application','','From Universities');
@@ -251,7 +253,7 @@ function autoDates(){
  rows('reqs').forEach(([id,d])=>add('a_r'+id,d.due,d.u||'',d.s,'Requirement Due: '+(d.req||'(untitled)'),'Application',FIN[d.status],'From Requirements'));
  return o.sort((a,b)=>a.date.localeCompare(b.date));
 }
-const allDates=()=>[...autoDates(),...rows('dates').filter(([id])=>!id.startsWith('a_')).map(([id,d])=>({id,...d}))];
+const allDates=()=>[...autoDates().filter(d=>!d.gone),...rows('dates').filter(([id])=>!id.startsWith('a_')).map(([id,d])=>({id,...d}))];
 const PEN='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
 const ctl=(id,k,l,type,v)=>{
  const a=`data-id="${esc(id)}" data-k="${k}" aria-label="${l}"`;
@@ -316,7 +318,7 @@ function exitView(){
  viewing=null;clear();Object.assign(data,own||{});own=null;document.body.classList.remove('viewing');tab='admin';showMe();
 }
 
-let lastKey='';
+let lastKey='',picking=false;
 function render(){
  const key=tab+'|'+adminView+'|'+(viewing?viewing.id:''),same=key===lastKey;lastKey=key;
  const sx=[...document.querySelectorAll('#view .scroll')].map(c=>c.scrollLeft),sy=window.scrollY;
@@ -348,7 +350,11 @@ function render(){
   const t=T[tab],all=tab==='dates'?allDates().map(d=>[d.id,d]):rows(tab);
   const hide=tab in DONE&&!show[tab],list=hide?all.filter(([,d])=>!DONE[tab].includes(d.status)):all;
   const sw=tab in DONE?`<label class="sw">Show completed<input type="checkbox" role="switch" data-show="${tab}" ${show[tab]?'checked':''}></label>`:'';
-  h=`<div class="bar">${title(t.name)}<div class="bar-r">${sw}${tab==='unis'?'':'<button class="add" data-add>Add</button>'}</div></div>`+(tab==='unis'?findBox():'')+table([...t.cols.map(c=>c[1]),''],list.map(([id,d])=>tr([...t.cols.map(([k,l,type])=>ctl(id,k,l,type,d[k])),d.auto?`<span class="sub">${d.src}</span>`:`<button data-del="${esc(id)}">Delete</button>`])).join(''),all.length&&!list.length?'Everything here is completed or cancelled. Turn on “Show completed” to see it.':(tab==='unis'?'No universities yet. Search for one above to add it.':'No entries yet. Press “Add” to start.'),[...t.cols.map(c=>c[2]==='date'?'128px':c[2]==='url'?'172px':(c[2]==='uni'||c[2]==='unipill')?uw():Array.isArray(c[2])?(c[2].length<3?'88px':'142px'):''),'100px'])
+  const gone=tab==='dates'&&!viewing?autoDates().filter(d=>d.gone):[];
+  if(tab==='dates'&&!gone.length)picking=false;
+  const undo=gone.length?`<button class="ghost" data-restore aria-expanded="${picking}">Restore removed (${gone.length})</button>`:'';
+  const panel=picking&&gone.length?`<div class="gone">${gone.map(d=>`<div><span><b>${esc(d.date)}</b> ${esc([d.u,d.event].filter(Boolean).join(' | '))}</span><button data-unhide="${esc(d.id)}">Restore</button></div>`).join('')}${gone.length>1?'<button class="ghost" data-unhide="*">Restore all</button>':''}</div>`:'';
+  h=`<div class="bar">${title(t.name)}<div class="bar-r">${sw}${undo}${tab==='unis'?'':'<button class="add" data-add>Add</button>'}</div></div>`+(tab==='unis'?findBox():'')+panel+table([...t.cols.map(c=>c[1]),''],list.map(([id,d])=>tr([...t.cols.map(([k,l,type])=>ctl(id,k,l,type,d[k])),d.auto?`<span class="sub">${d.src}</span><br><button data-hide="${esc(id)}">Remove</button>`:`<button data-del="${esc(id)}">Delete</button>`])).join(''),all.length&&!list.length?'Everything here is completed or cancelled. Turn on “Show completed” to see it.':(tab==='unis'?'No universities yet. Search for one above to add it.':'No entries yet. Press “Add” to start.'),[...t.cols.map(c=>c[2]==='date'?'128px':c[2]==='url'?'172px':(c[2]==='uni'||c[2]==='unipill')?uw():Array.isArray(c[2])?(c[2].length<3?'88px':'142px'):''),'100px'])
  ;
  }
  if(viewing)h=`<div class="banner"><span>Viewing <b>${esc(viewing.name)}</b>’s tracker (read only)</span><button data-exit>Back to admin</button></div>`+h;
@@ -387,7 +393,7 @@ function save(){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const k=tab;
- if(b.dataset.tab){tab=b.dataset.tab}
+ if(b.dataset.tab){tab=b.dataset.tab;picking=false}
  else if('add' in b.dataset){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),row={at:Date.now()};if(k==='unis')row.color=PAL[Object.keys(data.unis).length%PAL.length];data[k][id]=row;save()}
  else if(b.dataset.pick||b.dataset.manual){
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),row={at:Date.now(),color:PAL[Object.keys(data.unis).length%PAL.length]};
@@ -403,6 +409,9 @@ document.addEventListener('click',e=>{
  else if(b.dataset.dtag){const [id,k,t]=b.dataset.dtag.split('|');if(!catalog[id])return;setDates(id,k,[t])}
  else if(b.dataset.drm){const [id,k,i]=b.dataset.drm.split('|');if(!catalog[id])return;const a=[...dla(catalog[id][k])];a.splice(+i,1);setDates(id,k,a)}
  else if(b.dataset.edit){editing=b.dataset.edit}
+ else if(b.dataset.hide){const id=b.dataset.hide,d=autoDates().find(x=>x.id===id);if(!d)return;data.dates[id]={...data.dates[id],gone:d.key};save()}
+ else if('restore' in b.dataset){picking=!picking}
+ else if(b.dataset.unhide){const u=b.dataset.unhide;Object.entries(data.dates).forEach(([i,r])=>{if(u==='*'||u===i)delete r.gone});save()}
  else if(b.dataset.del){
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirm delete';return}
   const id=b.dataset.del;delete data[k][id];save()}
