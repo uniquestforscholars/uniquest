@@ -176,6 +176,7 @@ td .upill.sel select{padding:6px 28px 6px 14px;border-radius:999px;outline:none;
 .dt b{flex:1;padding:4px 8px;border:1px solid var(--line);border-radius:6px;font-weight:600}
 .dact{display:flex;gap:4px;flex-wrap:wrap}.dact button{padding:3px 9px;font-size:11.5px;background:var(--line);color:var(--head)}
 .dt button{background:transparent;color:var(--danger);padding:2px 7px;font-size:15px}
+.bar-r{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.bar-r .add,.add.top{margin:0}.add.top{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -295,12 +296,13 @@ function adminHTML(){
   if(!adminUsers)return sub+'<p class="sub">Loading users…</p>';
   const lab=u=>(u.d.name||u.d.email||'').toLowerCase();
   const body=[...adminUsers].sort((a,b)=>lab(a).localeCompare(lab(b))).map(u=>tr([esc(u.d.name||'(no name)'),esc(u.d.email||''),Object.keys(u.d.unis||{}).length,Object.values(u.d.reqs||{}).filter(OPEN).length,`<button data-uview="${esc(u.id)}">View tracker</button>`])).join('');
-  return sub+'<p class="sub">You can view each tracker, but not change it.</p>'+table(['Name','Email','Universities','Outstanding Requirements',''],body,'No users yet.')+'<button class="add" data-arefresh>Refresh</button>';
+  return sub+'<p class="sub">You can view each tracker, but not change it.</p><button class="add top" data-arefresh>Refresh</button>'+table(['Name','Email','Universities','Outstanding Requirements',''],body,'No users yet.')
+ ;
  }
  const list=Object.entries(catalog).sort((a,b)=>(a[1].u||'').localeCompare(b[1].u||''));
- return sub+'<p class="sub">Changes here update every user who selected the university.</p>'
+ return sub+'<p class="sub">Changes here update every user who selected the university.</p><button class="add top" data-aadd>Add</button>'
   +table([...CAT.map(c=>c[1]),''],list.map(([id,c])=>tr([...CAT.map(([k,l,type])=>acell(id,k,l,type,c[k])),`<button data-adel="${esc(id)}">Delete</button>`])).join(''),'No universities yet. Press “Add” to start.',[...CAT.map(c=>c[2]==='date'?'340px':({u:'200px',abbr:'150px',link:'190px',schLink:'190px',campus:'150px',fee:'110px',contact:'160px',notes:'220px'}[c[0]]||'160px')),'100px'],1)
-  +'<button class="add" data-aadd>Add</button>';
+ ;
 }
 function loadUsers(){
  store.collection('uniquest_users').get().then(q=>{adminUsers=q.docs.map(d=>({id:d.id,d:d.data()}));if(tab==='admin'&&!viewing)render()}).catch(()=>{adminUsers=[];flash('Could not load users. Check the Firestore rules.');if(tab==='admin')render()});
@@ -346,7 +348,8 @@ function render(){
   const t=T[tab],all=tab==='dates'?allDates().map(d=>[d.id,d]):rows(tab);
   const hide=tab in DONE&&!show[tab],list=hide?all.filter(([,d])=>!DONE[tab].includes(d.status)):all;
   const sw=tab in DONE?`<label class="sw">Show completed<input type="checkbox" role="switch" data-show="${tab}" ${show[tab]?'checked':''}></label>`:'';
-  h=`<div class="bar">${title(t.name)}${sw}</div>`+(tab==='unis'?findBox():'')+table([...t.cols.map(c=>c[1]),''],list.map(([id,d])=>tr([...t.cols.map(([k,l,type])=>ctl(id,k,l,type,d[k])),d.auto?`<span class="sub">${d.src}</span>`:`<button data-del="${esc(id)}">Delete</button>`])).join(''),all.length&&!list.length?'Everything here is completed or cancelled. Turn on “Show completed” to see it.':(tab==='unis'?'No universities yet. Search for one above to add it.':'No entries yet. Press “Add” to start.'),[...t.cols.map(c=>c[2]==='date'?'128px':c[2]==='url'?'172px':(c[2]==='uni'||c[2]==='unipill')?uw():Array.isArray(c[2])?(c[2].length<3?'88px':'142px'):''),'100px'])+(tab==='unis'?'':'<button class="add" data-add>Add</button>');
+  h=`<div class="bar">${title(t.name)}<div class="bar-r">${sw}${tab==='unis'?'':'<button class="add" data-add>Add</button>'}</div></div>`+(tab==='unis'?findBox():'')+table([...t.cols.map(c=>c[1]),''],list.map(([id,d])=>tr([...t.cols.map(([k,l,type])=>ctl(id,k,l,type,d[k])),d.auto?`<span class="sub">${d.src}</span>`:`<button data-del="${esc(id)}">Delete</button>`])).join(''),all.length&&!list.length?'Everything here is completed or cancelled. Turn on “Show completed” to see it.':(tab==='unis'?'No universities yet. Search for one above to add it.':'No entries yet. Press “Add” to start.'),[...t.cols.map(c=>c[2]==='date'?'128px':c[2]==='url'?'172px':(c[2]==='uni'||c[2]==='unipill')?uw():Array.isArray(c[2])?(c[2].length<3?'88px':'142px'):''),'100px'])
+ ;
  }
  if(viewing)h=`<div class="banner"><span>Viewing <b>${esc(viewing.name)}</b>’s tracker (read only)</span><button data-exit>Back to admin</button></div>`+h;
  $('view').innerHTML=h;
@@ -405,6 +408,7 @@ document.addEventListener('click',e=>{
   const id=b.dataset.del;delete data[k][id];save()}
  else return;
  render();
+ if('add' in b.dataset){const r=[...document.querySelectorAll('#view tbody tr')].pop(),f=r&&r.querySelector('textarea,select,input');if(f){f.scrollIntoView({block:'center'});f.focus({preventScroll:true})}}
  if(b.dataset.edit){const [i,kk]=b.dataset.edit.split('|'),t=document.querySelector(`textarea[data-id="${CSS.escape(i)}"][data-k="${kk}"]`);if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
 });
 document.addEventListener('change',e=>{
