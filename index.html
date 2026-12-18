@@ -179,6 +179,19 @@ td .upill.sel select{padding:6px 28px 6px 14px;border-radius:999px;outline:none;
 .bar-r{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.bar-r .add,.add.top{margin:0}.add.top{margin-bottom:12px}
 .gone{display:grid;gap:8px;margin-bottom:14px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
 .gone div{display:flex;align-items:center;justify-content:space-between;gap:10px}.gone span{min-width:0;overflow-wrap:anywhere}.gone>button{justify-self:start}
+/* scholarships + overdue */
+[data-v="overdue"]{--t:#C24F6A}[data-v="did-not-push"]{--t:#9a7fc4}[data-v="open"]{--t:#3FA55B}[data-v="closed"]{--t:#C24F6A}[data-v="tba"]{--t:#8a90ab}
+[data-v="merit-based"]{--t:#E0B93A}[data-v="need-based"]{--t:#2BA3B8}[data-v="government"]{--t:#4169E1}[data-v="private"]{--t:#D6579B}
+.elig{display:grid;gap:6px}
+.eli{display:flex;align-items:flex-start;gap:8px;cursor:pointer;line-height:1.35}
+td .eli input{width:auto;min-width:0;flex:none;margin:2px 0 0;padding:0;accent-color:var(--blue);cursor:pointer}
+.eli.on span{text-decoration:line-through;color:var(--muted)}
+.warn,.okm{margin-top:8px;padding:6px 9px;border-radius:8px;font-size:12px;font-weight:600;line-height:1.35}
+.warn{background:color-mix(in srgb,var(--danger) 14%,var(--surface));color:color-mix(in srgb,var(--danger) 70%,var(--ink));border:1px solid color-mix(in srgb,var(--danger) 50%,transparent)}
+.okm{background:color-mix(in srgb,#3FA55B 14%,var(--surface));color:color-mix(in srgb,#3FA55B 60%,var(--ink));border:1px solid color-mix(in srgb,#3FA55B 50%,transparent)}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tags .pill{font-size:11.5px;padding:3px 10px}
+.dts .dt .dtn{flex:1 1 150px}
 </style>
 </head>
 <body>
@@ -209,8 +222,8 @@ const T={
 unis:{name:'University Directory',cols:[['u','University','unipill'],['campus','Campus / Location'],['link','Official Application Link','url'],['opens','Application Opens','date'],['due','Application Deadline','date'],['exam','Entrance Exam Date','date'],['sch','Scholarship Deadline','date'],['schLink','Scholarship Link','url'],['fee','Application Fee'],['contact','Contact / Office'],['notes','Notes']]},
 reqs:{name:'Requirements Tracker',cols:[['u','University','uni'],['req','Requirement'],['due','Due Date','date'],['status','Status',S],['sent','Date Submitted','date'],['link','File / Folder Link','url'],['ok','Verified?',['Yes','No']],['notes','Notes']]},
 dates:{name:'Important Dates',cols:[['date','Date','date'],['u','University','uni'],['event','Event / Milestone'],['cat','Category',['Application','Entrance Exam','Scholarship','Interview','Results','Enrollment','Other']],['status','Status',['Upcoming','Done','Rescheduled','Cancelled']],['notes','Notes / Link']]}};
-const data={unis:{},reqs:{},dates:{},name:'',email:''};
-let catalog={},isAdmin=false,viewing=null,own=null,adminView='db',adminUsers=null;
+const data={unis:{},reqs:{},dates:{},schol:{},name:'',email:''};
+let schCat={},catalog={},isAdmin=false,viewing=null,own=null,adminView='db',adminUsers=null;
 const CATF=['u','campus','link','opens','due','exam','sch','schLink','fee','contact'];
 const eff=d=>{const c=d.cat&&catalog[d.cat];if(!c)return d;const o={...d};CATF.forEach(f=>o[f]=c[f]||'');o.notes=c.notes||'';return o};
 const dl=v=>Array.isArray(v)?v.filter(Boolean):(v?[String(v)]:[]);
@@ -254,8 +267,22 @@ function autoDates(){
  return o.sort((a,b)=>a.date.localeCompare(b.date));
 }
 const allDates=()=>[...autoDates().filter(d=>!d.gone),...rows('dates').filter(([id])=>!id.startsWith('a_')).map(([id,d])=>({id,...d}))];
+const isOver=(t,d)=>{const f=t==='reqs'?d.due:t==='dates'?d.date:'';return ISO(f)&&left(f)<0&&!(DONE[t]||[]).includes(d.status)};
+const schStatus=c=>{const s=c.status||'';if(ISO(c.end)&&left(c.end)<0)return 'Closed';if(s==='Upcoming'&&ISO(c.start)&&left(c.start)<=0)return 'Open';return s||'TBA'};
+const setSch=(id,k,v)=>{if(!schCat[id])return;schCat[id]={...schCat[id],[k]:v};store.collection('uniquest_scholarships').doc(id).set({[k]:v},{merge:true}).catch(()=>flash('Could not save. Only admins can edit the database.'))};
+const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+function purgeUni(id){
+ const nm=eff(data.unis[id]||{}).u||'';
+ delete data.unis[id];
+ Object.keys(data.dates).forEach(i=>{if(i.startsWith('a_u'+id+'_'))delete data.dates[i]});
+ if(!nm||rows('unis').some(([,d])=>d.u===nm))return;
+ let nr=0,nd=0;
+ Object.entries(data.reqs).forEach(([i,r])=>{if(r.u===nm){delete data.reqs[i];delete data.dates['a_r'+i];nr++}});
+ Object.entries(data.dates).forEach(([i,r])=>{if(r.u===nm){delete data.dates[i];nd++}});
+ flash('Removed '+nm+(nr||nd?' along with '+nr+' requirement'+(nr===1?'':'s')+' and '+nd+' date'+(nd===1?'':'s')+'.':'.'));
+}
 const PEN='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
-const ctl=(id,k,l,type,v)=>{
+const ctl=(id,k,l,type,v,d)=>{
  const a=`data-id="${esc(id)}" data-k="${k}" aria-label="${l}"`;
  if(tab==='unis'&&(CATF.includes(k)||k==='notes')){
   if(k==='u'){const c=(data.unis[id]||{}).color||PAL[Math.max(rows('unis').findIndex(([i])=>i===id),0)%PAL.length];return `<span class="upill" style="--c:${esc(c)}"><input type="color" data-id="${esc(id)}" data-k="color" aria-label="University color" value="${esc(c)}"><span class="uname">${esc(v)}</span></span>`}
@@ -263,14 +290,14 @@ const ctl=(id,k,l,type,v)=>{
  if(type==='url'&&/^https:\/\//.test(v||'')&&editing!==id+'|'+k)return `<span class="lk">${link(v)}<button type="button" class="pen" data-edit="${esc(id)}|${k}" aria-label="Edit link" title="Edit link">${PEN}</button></span>`;
  if(type==='unipill'){const r=rows('unis').findIndex(([i])=>i===id);return `<span class="upill" style="--c:${esc((data.unis[id]||{}).color||PAL[Math.max(r,0)%PAL.length])}"><input type="color" data-id="${esc(id)}" data-k="color" aria-label="University color" value="${esc((data.unis[id]||{}).color||PAL[Math.max(r,0)%PAL.length])}"><textarea ${a} rows="1">${esc(v)}</textarea></span>`}
  if(type==='uni'){const n=[...new Set(rows('unis').map(([,d])=>d.u).filter(Boolean))];if(v&&!n.includes(v))n.push(v);return `<span class="upill sel" style="--c:${uniColor(v)}"><select ${a}><option value=""></option>${n.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></span>`}
- if(Array.isArray(type))return `<select ${a} data-v="${esc(String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,'-'))}"><option value=""></option>${(v&&!type.includes(v)?[...type,v]:type).map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ if(Array.isArray(type)){const ov=k==='status'&&d&&(tab==='reqs'||tab==='dates')&&isOver(tab,d);return `<select ${a} data-v="${ov?'overdue':esc(slug(v))}"><option value=""></option>${ov?`<option value="Overdue" selected>Overdue${v?' ('+esc(v)+')':''}</option>`:''}${(v&&!type.includes(v)?[...type,v]:type).map(o=>`<option ${!ov&&v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`}
  return (type==='date'?`<input ${a} type="date" value="${esc(v)}">`:`<textarea ${a} rows="1">${esc(v)}</textarea>`);
 };
 const PAL=['#9b6fe0','#4169E1','#3FA55B','#E08A3A','#C24F6A','#2BA3B8','#E0B93A','#D6579B'];
 const uniColor=n=>{const r=rows('unis'),i=r.findIndex(([,d])=>n&&d.u===n);return i<0?'#8a90ab':(r[i][1].color||PAL[i%PAL.length])};
 const upill=n=>n?`<span class="upill ro" style="--c:${uniColor(n)}"><span>${esc(n)}</span></span>`:'';
 const pill=v=>v?`<span class="pill" data-v="${esc(String(v).toLowerCase().replace(/[^a-z0-9]+/g,'-'))}">${esc(v)}</span>`:'';
-const daysPill=n=>`<span class="pill" data-v="${n<=5?'no':n<=10?'in-progress':'done'}">${n}</span>`;
+const daysPill=n=>n<0?`<span class="pill" data-v="overdue">${-n}d late</span>`:`<span class="pill" data-v="${n<=5?'no':n<=10?'in-progress':'done'}">${n}</span>`;
 const uw=()=>{const m=Math.max(0,...rows('unis').map(([,d])=>(d.u||'').length));return Math.min(280,Math.max(150,Math.round(m*6+70)))+'px'};
 const title=t=>`<h1>${t}</h1>`;
 const findBox=()=>`<div class="find"><label for="usearch">Find a university</label><input id="usearch" type="search" placeholder="Search by university name or abbreviation" autocomplete="off"><div id="ures"></div><p class="sub">Links and dates come from the UniQuest database and update automatically if they change.</p></div>`;
@@ -293,7 +320,8 @@ const setDates=(id,k,arr)=>{if(!catalog[id])return;catalog[id]={...catalog[id],[
 const acell=(id,k,l,type,v)=>{const a=`data-cid="${esc(id)}" data-ck="${k}" aria-label="${l}"`;return type==='date'?dateCell(id,k,l,v):`<textarea ${a} rows="1">${esc(v)}</textarea>`};
 const OPEN=r=>!['Completed','Submitted','Not applicable'].includes(r.status);
 function adminHTML(){
- const sub=`<div class="bar">${title('Admin')}<div class="seg"><button data-av="db" aria-pressed="${adminView==='db'}">University Database</button><button data-av="users" aria-pressed="${adminView==='users'}">Users</button></div></div>`;
+ const sub=`<div class="bar">${title('Admin')}<div class="seg"><button data-av="db" aria-pressed="${adminView==='db'}">University Database</button><button data-av="sch" aria-pressed="${adminView==='sch'}">Scholarship Database</button><button data-av="users" aria-pressed="${adminView==='users'}">Users</button></div></div>`;
+ if(adminView==='sch')return schAdminHTML(sub);
  if(adminView==='users'){
   if(!adminUsers)return sub+'<p class="sub">Loading users…</p>';
   const lab=u=>(u.d.name||u.d.email||'').toLowerCase();
@@ -305,6 +333,31 @@ function adminHTML(){
  return sub+'<p class="sub">Changes here update every user who selected the university.</p><button class="add top" data-aadd>Add</button>'
   +table([...CAT.map(c=>c[1]),''],list.map(([id,c])=>tr([...CAT.map(([k,l,type])=>acell(id,k,l,type,c[k])),`<button data-adel="${esc(id)}">Delete</button>`])).join(''),'No universities yet. Press “Add” to start.',[...CAT.map(c=>c[2]==='date'?'340px':({u:'200px',abbr:'150px',link:'190px',schLink:'190px',campus:'150px',fee:'110px',contact:'160px',notes:'220px'}[c[0]]||'160px')),'100px'],1)
  ;
+}
+const FINP=['Completed','Did not push'],PROG=['Not started','In progress','Did not push','Completed'],STYPES=['Merit-based','Need-based','Government','Private'],SSTAT=['Open','Upcoming','Closed','TBA'],TGT=['Any university','Specific partner schools'];
+function scholHTML(){
+ const list=Object.entries(schCat).filter(([,c])=>c.name).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+ const body=list.map(([id,c])=>{
+  const sd=data.schol[id]||{},pg=sd.prog||'Not started',fin=FINP.includes(pg),over=!fin&&ISO(c.end)&&left(c.end)<0;
+  const el=dl(c.elig),ck=new Set(sd.ck||[]),miss=el.filter(x=>!ck.has(x)).length;
+  const eligCell=el.length?`<div class="elig">${el.map((x,i)=>`<label class="eli${ck.has(x)?' on':''}"><input type="checkbox" data-sid="${esc(id)}" data-ei="${i}" ${ck.has(x)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>`+(fin?'':miss?`<div class="warn">⚠ If you can’t check off everything on this list, you can’t apply to this scholarship.</div>`:`<div class="okm">✓ You meet every requirement.</div>`):'<span class="sub">No requirements listed yet.</span>';
+  const day=v=>fin?pill(pg):(ISO(v)?esc(v):pill('TBA'));
+  const sel=`<select data-sid="${esc(id)}" data-sk="prog" aria-label="Progress" data-v="${over?'overdue':esc(slug(pg))}">${over?`<option value="Overdue" selected>Overdue (${esc(pg)})</option>`:''}${PROG.map(o=>`<option ${!over&&pg===o?'selected':''}>${o}</option>`).join('')}</select>`;
+  return tr([`<span class="uname">${esc(c.name)}</span>`,link(c.link),eligCell,fin?pill(pg):pill(schStatus(c)),`<div class="tags">${dl(c.type).map(pill).join('')}</div>`,`<div class="tags">${dl(c.cov).map(pill).join('')}</div>`,c.tgt==='Specific partner schools'?'Partner schools: '+esc(c.tgtList||'TBA'):'Any university',day(c.start),day(c.end),sel,(c.notes?`<div class="cnote">${esc(c.notes)}</div>`:'')+`<textarea data-sid="${esc(id)}" data-sk="notes" rows="1" aria-label="Notes">${esc(sd.notes)}</textarea>`])}).join('');
+ return `<div class="bar">${title('Scholarships')}</div><p class="sub">Scholarships come from the UniQuest database. Check off the requirements that apply to you, then update your progress.</p>`
+  +table(['Scholarship Name','Application Link','Eligibility','Scholarship Status','Scholarship Type','Coverage / Benefits','Target University','Application Start','Application Deadline','Progress','Notes / Remarks'],body,'No scholarships yet. Admins add them to the database and they will appear here.',['170px','150px','270px','125px','130px','170px','170px','120px','120px','160px','210px']);
+}
+function schAdminHTML(sub){
+ const list=Object.entries(schCat).sort((a,b)=>(a[1].name||'~').localeCompare(b[1].name||'~'));
+ const A=(id,k,l)=>`data-scid="${esc(id)}" data-sck="${k}" aria-label="${l}"`;
+ const tx=(id,k,l,v)=>`<textarea ${A(id,k,l)} rows="1">${esc(v)}</textarea>`;
+ const dt=(id,k,l,v)=>`<input type="date" ${A(id,k,l)} value="${esc(ISO(v)?v:'')}">`;
+ const sl=(id,k,l,o,v)=>`<select ${A(id,k,l)} data-v="${esc(slug(v))}"><option value=""></option>${o.map(x=>`<option ${v===x?'selected':''}>${x}</option>`).join('')}</select>`;
+ const ls=(id,k,l,v,ph)=>`<div class="dts">`+dla(v).map((x,i)=>`<span class="dt"><input type="text" class="dtn" value="${esc(x)}" placeholder="${ph}" maxlength="140" data-ledit="${esc(id)}|${k}|${i}" aria-label="${l} ${i+1}"><button type="button" data-lrm="${esc(id)}|${k}|${i}" aria-label="Remove">×</button></span>`).join('')+`<span class="dact"><button type="button" data-ladd="${esc(id)}|${k}">+ Item</button></span></div>`;
+ const ty=(id,v)=>`<div class="elig">${STYPES.map(t=>`<label class="eli"><input type="checkbox" data-sctype="${esc(id)}|${t}" ${dl(v).includes(t)?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
+ const head=['Scholarship Name','Application Link','Eligibility','Scholarship Status','Scholarship Type','Coverage / Benefits','Target University','Application Start','Application Deadline','Notes / Remarks',''];
+ return sub+'<p class="sub">Scholarships you add here appear in every user’s Scholarships tab. Status switches to Closed automatically after the deadline.</p><button class="add top" data-ascadd>Add</button>'
+  +table(head,list.map(([id,c])=>tr([tx(id,'name',head[0],c.name),tx(id,'link',head[1],c.link),ls(id,'elig',head[2],c.elig,'e.g. Filipino citizen'),sl(id,'status',head[3],SSTAT,c.status),ty(id,c.type),ls(id,'cov',head[5],c.cov,'e.g. Tuition'),sl(id,'tgt',head[6],TGT,c.tgt)+(c.tgt==='Specific partner schools'?`<textarea ${A(id,'tgtList','Partner schools')} rows="1" placeholder="e.g. Ateneo, DLSU">${esc(c.tgtList)}</textarea>`:''),dt(id,'start',head[7],c.start),dt(id,'end',head[8],c.end),tx(id,'notes',head[9],c.notes),`<button data-ascdel="${esc(id)}">Delete</button>`])).join(''),'No scholarships yet. Press “Add” to start.',['190px','180px','260px','125px','150px','240px','210px','135px','135px','220px','100px'],1);
 }
 function loadUsers(){
  store.collection('uniquest_users').get().then(q=>{adminUsers=q.docs.map(d=>({id:d.id,d:d.data()}));if(tab==='admin'&&!viewing)render()}).catch(()=>{adminUsers=[];flash('Could not load users. Check the Firestore rules.');if(tab==='admin')render()});
@@ -322,19 +375,19 @@ let lastKey='',picking=false;
 function render(){
  const key=tab+'|'+adminView+'|'+(viewing?viewing.id:''),same=key===lastKey;lastKey=key;
  const sx=[...document.querySelectorAll('#view .scroll')].map(c=>c.scrollLeft),sy=window.scrollY;
- const names={dashboard:'Dashboard',unis:'Universities',reqs:'Requirements',dates:'Important Dates',guide:'Quick Guide'};
+ const names={dashboard:'Dashboard',unis:'Universities',reqs:'Requirements',dates:'Important Dates',schol:'Scholarships',guide:'Quick Guide'};
  if(isAdmin&&!viewing)names.admin='Admin';
  if(tab==='admin'&&!names.admin)tab='dashboard';
  $('nav').innerHTML=Object.entries(names).map(([k,v])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${v}</button>`).join('');
  let h='';
  if(tab==='dashboard'){
   const r=rows('reqs').map(x=>x[1]);
-  const soon=allDates().filter(d=>d.date&&left(d.date)>=0&&left(d.date)<=14&&!['Done','Cancelled','Completed','Submitted','Not applicable'].includes(d.status)).sort((a,b)=>a.date.localeCompare(b.date));
-  const st=[['Total Universities',rows('unis').filter(x=>x[1].u).length],['Completed Requirements',r.filter(x=>['Completed','Submitted'].includes(x.status)).length],['Outstanding Requirements',r.filter(x=>!['Completed','Submitted','Not applicable'].includes(x.status)).length],['Upcoming Dates (14 Days)',soon.length]];
+  const soon=allDates().filter(d=>d.date&&left(d.date)<=14&&!['Done','Cancelled','Completed','Submitted','Not applicable'].includes(d.status)).sort((a,b)=>a.date.localeCompare(b.date));
+  const st=[['Total Universities',rows('unis').filter(x=>x[1].u).length],['Completed Requirements',r.filter(x=>['Completed','Submitted'].includes(x.status)).length],['Outstanding Requirements',r.filter(x=>!['Completed','Submitted','Not applicable'].includes(x.status)).length],['Upcoming Dates (14 Days)',soon.filter(d=>left(d.date)>=0).length],['Overdue',soon.filter(d=>left(d.date)<0).length]];
   h=title('College Applications | Dashboard')+findBox()
   +`<div class="stats">${st.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`
   +'<h2 class="red">Urgent Deadlines</h2>'
-  +table(['Date','University','Deadline / Event','Category','Status','Days Left','Notes'],soon.map(d=>tr([esc(d.date),upill(d.u),esc(d.event),pill(d.cat),pill(d.status),daysPill(left(d.date)),esc(d.notes)])).join(''),'No urgent deadlines. Add dates in the Important Dates tab.',['100px',uw(),'','138px','124px','70px',''],1)
+  +table(['Date','University','Deadline / Event','Category','Status','Days Left','Notes'],soon.map(d=>tr([esc(d.date),upill(d.u),esc(d.event),pill(d.cat),pill(isOver('dates',d)?'Overdue':d.status),daysPill(left(d.date)),esc(d.notes)])).join(''),'No urgent deadlines. Add dates in the Important Dates tab.',['100px',uw(),'','138px','124px','70px',''],1)
   +'<h2>Application Deadlines</h2>'
   +table(['University','Campus','Application Deadline','Entrance Exam','Scholarship Deadline','Application Link','Scholarship Link','Contact','Notes'],rows('unis').map(([,d])=>tr([upill(d.u),esc(d.campus),esc(dtxt(d.due)),esc(dtxt(d.exam)),esc(dtxt(d.sch)),link(d.link),link(d.schLink),esc(d.contact),esc(d.notes)])).join(''),'Search for a university above to add it.',[uw(),'','124px','124px','124px','','','',''],1);
  }else if(tab==='guide'){
@@ -343,8 +396,10 @@ function render(){
   ['2','Add requirements','Create one row for every requirement for every university.'],
   ['3','Check important dates','Deadlines, exam dates and requirement due dates appear here automatically. Set their category, status and notes, and add other events such as interviews, results and enrollment.'],
   ['4','Update statuses','Use the dropdowns: Not started, In progress, Submitted, Completed or Not applicable.'],
-  ['5','Check Dashboard','Urgent deadlines show items within the next 14 days. Update dates regularly.'],
+  ['5','Check Dashboard','Urgent deadlines show items within the next 14 days, plus anything already overdue. Requirements and dates switch to Overdue once their date passes, until you mark them done.'],
+  ['6','Track scholarships','Open the Scholarships tab. Check off each eligibility requirement that applies to you (if any box stays unchecked, you cannot apply), then set your progress. Completed and Did not push update the status and dates on that row.'],
   ['Important','Privacy','Do not store passwords, government ID numbers or other sensitive information in this tracker.']].map(tr).join(''),'',['90px','220px','']);
+ }else if(tab==='schol'){h=scholHTML()
  }else if(tab==='admin'){h=adminHTML()
  }else{
   const t=T[tab],all=tab==='dates'?allDates().map(d=>[d.id,d]):rows(tab);
@@ -354,7 +409,7 @@ function render(){
   if(tab==='dates'&&!gone.length)picking=false;
   const undo=gone.length?`<button class="ghost" data-restore aria-expanded="${picking}">Restore removed (${gone.length})</button>`:'';
   const panel=picking&&gone.length?`<div class="gone">${gone.map(d=>`<div><span><b>${esc(d.date)}</b> ${esc([d.u,d.event].filter(Boolean).join(' | '))}</span><button data-unhide="${esc(d.id)}">Restore</button></div>`).join('')}${gone.length>1?'<button class="ghost" data-unhide="*">Restore all</button>':''}</div>`:'';
-  h=`<div class="bar">${title(t.name)}<div class="bar-r">${sw}${undo}${tab==='unis'?'':'<button class="add" data-add>Add</button>'}</div></div>`+(tab==='unis'?findBox():'')+panel+table([...t.cols.map(c=>c[1]),''],list.map(([id,d])=>tr([...t.cols.map(([k,l,type])=>ctl(id,k,l,type,d[k])),d.auto?`<span class="sub">${d.src}</span><br><button data-hide="${esc(id)}">Remove</button>`:`<button data-del="${esc(id)}">Delete</button>`])).join(''),all.length&&!list.length?'Everything here is completed or cancelled. Turn on “Show completed” to see it.':(tab==='unis'?'No universities yet. Search for one above to add it.':'No entries yet. Press “Add” to start.'),[...t.cols.map(c=>c[2]==='date'?'128px':c[2]==='url'?'172px':(c[2]==='uni'||c[2]==='unipill')?uw():Array.isArray(c[2])?(c[2].length<3?'88px':'142px'):''),'100px'])
+  h=`<div class="bar">${title(t.name)}<div class="bar-r">${sw}${undo}${tab==='unis'?'':'<button class="add" data-add>Add</button>'}</div></div>`+(tab==='unis'?findBox():'')+panel+table([...t.cols.map(c=>c[1]),''],list.map(([id,d])=>tr([...t.cols.map(([k,l,type])=>ctl(id,k,l,type,d[k],d)),d.auto?`<span class="sub">${d.src}</span><br><button data-hide="${esc(id)}">Remove</button>`:`<button data-del="${esc(id)}">Delete</button>`])).join(''),all.length&&!list.length?'Everything here is completed or cancelled. Turn on “Show completed” to see it.':(tab==='unis'?'No universities yet. Search for one above to add it.':'No entries yet. Press “Add” to start.'),[...t.cols.map(c=>c[2]==='date'?'128px':c[2]==='url'?'172px':(c[2]==='uni'||c[2]==='unipill')?uw():Array.isArray(c[2])?(c[2].length<3?'88px':'142px'):''),'100px'])
  ;
  }
  if(viewing)h=`<div class="banner"><span>Viewing <b>${esc(viewing.name)}</b>’s tracker (read only)</span><button data-exit>Back to admin</button></div>`+h;
@@ -403,6 +458,10 @@ document.addEventListener('click',e=>{
  else if('arefresh' in b.dataset){adminUsers=null;loadUsers()}
  else if('aadd' in b.dataset){store.collection('uniquest_catalog').add({u:'',at:Date.now()}).catch(()=>flash('Could not add. Only admins can edit the database.'))}
  else if(b.dataset.adel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirm delete';return}store.collection('uniquest_catalog').doc(b.dataset.adel).delete().catch(()=>flash('Could not delete.'))}
+ else if('ascadd' in b.dataset){store.collection('uniquest_scholarships').add({name:'',at:Date.now()}).catch(()=>flash('Could not add. Only admins can edit the database.'))}
+ else if(b.dataset.ascdel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirm delete';return}store.collection('uniquest_scholarships').doc(b.dataset.ascdel).delete().catch(()=>flash('Could not delete.'))}
+ else if(b.dataset.ladd){const [id,k]=b.dataset.ladd.split('|');if(!schCat[id])return;setSch(id,k,[...dla(schCat[id][k]),''])}
+ else if(b.dataset.lrm){const [id,k,i]=b.dataset.lrm.split('|');if(!schCat[id])return;const a=[...dla(schCat[id][k])];a.splice(+i,1);setSch(id,k,a)}
  else if(b.dataset.uview){viewUser(b.dataset.uview)}
  else if('exit' in b.dataset){exitView()}
  else if(b.dataset.dadd){const [id,k]=b.dataset.dadd.split('|');if(!catalog[id])return;setDates(id,k,[...dla(catalog[id][k]).filter(x=>{const v=pd(x).v;return v!=='TBA'&&v!=='N/A'}),''])}
@@ -413,8 +472,10 @@ document.addEventListener('click',e=>{
  else if('restore' in b.dataset){picking=!picking}
  else if(b.dataset.unhide){const u=b.dataset.unhide;Object.entries(data.dates).forEach(([i,r])=>{if(u==='*'||u===i)delete r.gone});save()}
  else if(b.dataset.del){
-  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirm delete';return}
-  const id=b.dataset.del;delete data[k][id];save()}
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent=k==='unis'?'Confirm: also removes its requirements and dates':'Confirm delete';return}
+  const id=b.dataset.del;
+  if(k==='unis')purgeUni(id);else{delete data[k][id];if(k==='reqs')delete data.dates['a_r'+id]}
+  save()}
  else return;
  render();
  if('add' in b.dataset){const r=[...document.querySelectorAll('#view tbody tr')].pop(),f=r&&r.querySelector('textarea,select,input');if(f){f.scrollIntoView({block:'center'});f.focus({preventScroll:true})}}
@@ -424,6 +485,7 @@ document.addEventListener('change',e=>{
  const sh=e.target.dataset.show;
  if(sh){show[sh]=e.target.checked;pref('uq-show-'+sh,e.target.checked?'1':'0');render();const el=document.querySelector('[data-show]');if(el)el.focus();return}
  const {id,k}=e.target.dataset;if(!id)return;
+ if(k==='status'&&e.target.value==='Overdue')return;
  if(e.target.tagName==='SELECT'&&e.target.dataset.v!==undefined)e.target.dataset.v=e.target.value.toLowerCase().replace(/[^a-z0-9]+/g,'-');
  const t=tab,v=e.target.value,old=(data[t][id]||{})[k];
  if(t==='unis'&&k==='u'&&old&&old!==v)['reqs','dates'].forEach(x=>Object.values(data[x]).forEach(r=>{if(r.u===old)r.u=v}));
@@ -554,6 +616,22 @@ document.addEventListener('change',e=>{const m=e.target.dataset.dtxt;if(!m||!isA
 document.addEventListener('change',e=>{
  const {cid,ck}=e.target.dataset;if(!cid||!isAdmin)return;
  store.collection('uniquest_catalog').doc(cid).set({[ck]:e.target.value.trim()},{merge:true}).catch(()=>flash('Could not save. Only admins can edit the database.'));
+});
+store.collection('uniquest_scholarships').onSnapshot(q=>{schCat=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));if(loaded&&!busy())render()},()=>{});
+document.addEventListener('change',e=>{
+ const t=e.target,d=t.dataset;
+ if(d.sid){
+  const sd={...(data.schol[d.sid]||{})};
+  if(d.ei!==undefined){const x=dl((schCat[d.sid]||{}).elig)[+d.ei],s=new Set(sd.ck||[]);if(x===undefined)return;t.checked?s.add(x):s.delete(x);sd.ck=[...s]}
+  else if(d.sk){if(t.value==='Overdue')return;sd[d.sk]=t.value}
+  else return;
+  data.schol[d.sid]=sd;save();
+  if(d.ei!==undefined||d.sk==='prog')render();
+  return}
+ if(!isAdmin)return;
+ if(d.scid){if(!schCat[d.scid])return;const v=t.value.trim();if(t.tagName==='SELECT')t.dataset.v=slug(v);setSch(d.scid,d.sck,v);if(d.sck==='tgt')render();return}
+ if(d.ledit){const [id,k,i]=d.ledit.split('|');if(!schCat[id])return;const a=[...dla(schCat[id][k])];a[+i]=t.value.trim();setSch(id,k,a);return}
+ if(d.sctype){const [id,ty]=d.sctype.split('|');if(!schCat[id])return;const s=new Set(dl(schCat[id].type));t.checked?s.add(ty):s.delete(ty);setSch(id,'type',STYPES.filter(x=>s.has(x)))}
 });
 </script>
 </body>
